@@ -1,0 +1,14 @@
+package app.ecom.product.service;
+
+import app.ecom.product.entity.Category;
+
+import java.util.List;
+
+public interface CategoryService {
+
+    Category addCategory(Category category);
+
+    List<Category> getAllCategories();
+
+    Category getCategoryById(Long id);
+}
