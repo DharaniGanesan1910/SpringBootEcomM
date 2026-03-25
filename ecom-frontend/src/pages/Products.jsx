@@ -5,6 +5,7 @@ import bgImage from "../assets/background.png";
 import menImg from "../assets/men.jpg";
 import womenImg from "../assets/women.jpg";
 import kidsImg from "../assets/kids.jpg";
+import cartApi from "../api/cartApi";
 
 function Products() {
   const { category } = useParams();
@@ -27,6 +28,16 @@ function Products() {
     }
   }, [category]);
 
+  const handleAddToCart = async (product) => {
+    try {
+      const response = await cartApi.addToCart(product);
+      console.log("Cart response:", response);
+      alert(response.message || "Added to cart!");
+    } catch (err) {
+      console.error("Add to cart error:", err);
+      alert("Could not add item to cart. Check console for details.");
+    }
+  };
 
   if (!category) {
     const categories = [
@@ -37,8 +48,8 @@ function Products() {
 
     return (
       <div style={styles.container}>
+          <div style={styles.backgroundFixed} />
         <div style={styles.overlay} />
-
         <nav style={styles.navbar}>
           <span style={styles.navBrand} onClick={() => navigate("/")}>
             Urban Vogue
@@ -54,13 +65,15 @@ function Products() {
               <div
                 key={cat.key}
                 style={styles.categoryCard}
-                onMouseEnter={e => {
+                onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-4px)";
-                  e.currentTarget.style.border = "1px solid rgba(255,255,255,0.5)";
+                  e.currentTarget.style.border =
+                    "1px solid rgba(255,255,255,0.5)";
                 }}
-                onMouseLeave={e => {
+                onMouseLeave={(e) => {
                   e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.style.border = "1px solid rgba(255,255,255,0.2)";
+                  e.currentTarget.style.border =
+                    "1px solid rgba(255,255,255,0.2)";
                 }}
                 onClick={() => navigate(`/products/${cat.key}`)}
               >
@@ -79,16 +92,29 @@ function Products() {
   // Products listing screen
   return (
     <div style={styles.container}>
+        <div style={styles.backgroundFixed} />
       <div style={styles.overlay} />
 
-      {/* Navbar */}
       <nav style={styles.navbar}>
         <span style={styles.navBrand} onClick={() => navigate("/")}>
           Urban Vogue
         </span>
-        <button style={styles.backBtn} onClick={() => navigate("/products")}>
-          ← All Categories
-        </button>
+
+        <div style={styles.navActions}>
+          <button
+            style={styles.backBtn}
+            onClick={() => navigate("/products")}
+          >
+            ← All Categories
+          </button>
+
+          <button
+            style={styles.checkoutBtn}
+            onClick={() => navigate("/cart")}
+          >
+            Checkout
+          </button>
+        </div>
       </nav>
 
       <div style={styles.content}>
@@ -115,16 +141,10 @@ function Products() {
                 <div style={styles.cardBody}>
                   <p style={styles.productName}>{product.name}</p>
                   <p style={styles.productPrice}>₹{product.price}</p>
+
                   <button
                     style={styles.addBtn}
-                    onMouseEnter={e => {
-                      e.target.style.background = "#000";
-                      e.target.style.color = "#fff";
-                    }}
-                    onMouseLeave={e => {
-                      e.target.style.background = "#fff";
-                      e.target.style.color = "#000";
-                    }}
+                    onClick={() => handleAddToCart(product)}
                   >
                     Add to Cart
                   </button>
@@ -140,17 +160,39 @@ function Products() {
 
 const styles = {
   container: {
-    minHeight: "100vh",
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      fontFamily: "'Georgia', serif",
+      position: "relative",
+      // ← removed all background properties from here
+  },
+  backgroundFixed: {
+      position: "fixed",
+      inset: 0,
+      backgroundImage: `url(${bgImage})`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+      zIndex: -1,
+  },
+  navActions: {
     display: "flex",
-    flexDirection: "column",
+    gap: "10px",
     alignItems: "center",
+  },
+  checkoutBtn: {
+    background: "#fff",
+    color: "#000",
+    border: "1px solid #fff",
+    padding: "7px 16px",
+    fontSize: "13px",
+    letterSpacing: "1px",
+    cursor: "pointer",
     fontFamily: "'Georgia', serif",
-    position: "relative",
-    backgroundImage: `url(${bgImage})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundAttachment: "fixed",
-    backgroundRepeat: "no-repeat",
+    borderRadius: "2px",
+    transition: "all 0.3s ease",
   },
   overlay: {
     position: "fixed",
@@ -220,8 +262,6 @@ const styles = {
     fontSize: "16px",
     letterSpacing: "1px",
   },
-
-  // Category cards
   categoryCard: {
     position: "relative",
     border: "1px solid rgba(255,255,255,0.2)",
@@ -255,8 +295,6 @@ const styles = {
     margin: 0,
     fontWeight: "bold",
   },
-
-  // Product cards
   productCard: {
     background: "rgba(255,255,255,0.07)",
     border: "1px solid rgba(255,255,255,0.15)",
@@ -308,7 +346,6 @@ const styles = {
     transition: "all 0.3s ease",
     borderRadius: "2px",
   },
-
   grid: {
     display: "flex",
     gap: "24px",
