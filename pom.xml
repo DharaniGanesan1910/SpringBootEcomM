@@ -8,5 +8,8 @@
 
     <modules>
         <module>product-service</module>
+        <module>urban_vogue-cart</module>
     </modules>
+
+
 </project>
