@@ -6,7 +6,11 @@
       <list>
         <option value="$PROJECT_DIR$/pom.xml" />
         <option value="$PROJECT_DIR$/user/pom.xml" />
+<<<<<<< HEAD
         <option value="$PROJECT_DIR$/payment_service/pom.xml" />
+=======
+        <option value="$PROJECT_DIR$/urban_vogue-cart/pom.xml" />
+>>>>>>> fdfa65010b18643265c5be2059878484d32a5368
       </list>
     </option>
   </component>

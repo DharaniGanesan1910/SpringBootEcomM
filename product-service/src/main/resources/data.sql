@@ -1,3 +1,4 @@
+
 INSERT INTO categories (category_id, name) VALUES
 (1, 'Men'),
 (2, 'Women'),
@@ -6,6 +7,7 @@ INSERT INTO categories (category_id, name) VALUES
 INSERT INTO products
 (brand, category_id, description, image_path, material, product_name, price, stock_quantity)
 VALUES
+
 ('Raymond', 1, 'Classic formal slim fit trouser for office wear', 'images/men/raymond_trouser.jpg', 'Polyester Blend', 'Raymond Slim Fit Formal Trouser', 3499.00, 80),
 ('Arrow', 1, 'Crisp white full sleeve formal shirt with spread collar', 'images/men/arrow_formalshirt.jpg', 'Cotton', 'Arrow White Formal Shirt', 2999.00, 90),
 ('Levi''s', 1, 'Straight fit casual denim jeans for everyday wear', 'images/men/levis_jeans.jpg', 'Denim', 'Levi''s Straight Fit Jeans', 4999.00, 75),
@@ -16,6 +18,7 @@ VALUES
 ('Van Heusen', 1, 'Formal blazer with notch lapel for meetings', 'images/men/vanheusen_blazer.jpg', 'Polyester Blend', 'Van Heusen Formal Blazer', 7999.00, 40),
 ('Peter England', 1, 'Slim fit formal suit for special occasions', 'images/men/pe_suit.jpg', 'Wool Blend', 'Peter England Slim Fit Suit', 9999.00, 30),
 ('Adidas', 1, 'Casual tracksuit with zip jacket and jogger pants', 'images/men/adidas_tracksuit.jpg', 'Polyester', 'Adidas Casual Tracksuit Set', 5499.00, 85),
+
 ('W', 2, 'Elegant formal straight fit kurti for office wear', 'images/women/w_kurti.jpg', 'Cotton Blend', 'W Office Wear Straight Kurti', 2999.00, 90),
 ('Zara', 2, 'Casual floral midi dress for outings', 'images/women/zara_dress.jpg', 'Viscose', 'Zara Floral Midi Dress', 5499.00, 70),
 ('Biba', 2, 'Festive anarkali suit with dupatta', 'images/women/biba_anarkali.jpg', 'Georgette', 'Biba Anarkali Suit Set', 6999.00, 45),
@@ -26,6 +29,7 @@ VALUES
 ('Van Heusen', 2, 'Formal pencil skirt for professional settings', 'images/women/vanheusen_skirt.jpg', 'Polyester', 'Van Heusen Formal Pencil Skirt', 3499.00, 60),
 ('Levi''s', 2, 'Casual straight fit denim jeans for women', 'images/women/levis_jeans.jpg', 'Denim', 'Levi''s Women Straight Jeans', 4999.00, 75),
 ('Libas', 2, 'Traditional embroidered lehenga choli set', 'images/women/libas_lehenga.jpg', 'Net Fabric', 'Libas Embroidered Lehenga Choli', 8999.00, 30),
+
 ('H&M', 3, 'Casual cotton t-shirt and jogger pants combo', 'images/kids/hm_tshirtcombo.jpg', 'Cotton', 'H&M Kids Casual T-Shirt Combo', 1899.00, 130),
 ('Zara', 3, 'Smart formal shirt and trouser set for boys', 'images/kids/zara_formalset.jpg', 'Cotton Blend', 'Zara Boys Formal Shirt Trouser Set', 3499.00, 70),
 ('Manyavar', 3, 'Festive embroidered kurta pyjama set for boys', 'images/kids/manyavar_kurta.jpg', 'Silk Blend', 'Manyavar Boys Festive Kurta Set', 3999.00, 60),

@@ -8,7 +8,9 @@
 
     <modules>
         <module>product-service</module>
+        <module>urban_vogue-cart</module>
     </modules>
+<<<<<<< HEAD
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -23,4 +25,8 @@
             <scope>compile</scope>
         </dependency>
     </dependencies>
+=======
+
+
+>>>>>>> fdfa65010b18643265c5be2059878484d32a5368
 </project>
