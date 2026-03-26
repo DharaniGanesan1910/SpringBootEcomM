@@ -10,9 +10,13 @@
         <module name="user" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="payment_service" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="payment_service" options="-parameters" />
       <module name="product-service" options="-parameters" />
       <module name="user" options="-parameters" />
     </option>
