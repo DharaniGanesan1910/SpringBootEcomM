@@ -42,10 +42,11 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.save(user);
 
-        // ✅ No token on signup
-        return new AuthResponse("User registered successfully", null);
-    }
+        // ✅ GENERATE TOKEN (THIS WAS MISSING)
+        String token = jwtUtil.generateToken(user.getUsername(), user.getId());
 
+        return new AuthResponse(token, user.getUsername(), user.getId());
+    }
     @Override
     public AuthResponse login(LoginRequest request) {
 
@@ -57,8 +58,6 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // ✅ Generate JWT token
-        String token = jwtUtil.generateToken(user.getUsername());
-
-        return new AuthResponse("Login successful", token);
-    }
+        String token = jwtUtil.generateToken(user.getUsername(), user.getId());
+        return new AuthResponse(token, user.getUsername(), user.getId());    }
 }

@@ -13,8 +13,7 @@ function Login() {
     e.preventDefault();
 
     try {
-      const data = await loginUser({ username, password });
-
+const data = await loginUser({ username, password });
       // ✅ Logic: Debug Logs
       console.log("Login response:", data);
       console.log("Token:", data.token);

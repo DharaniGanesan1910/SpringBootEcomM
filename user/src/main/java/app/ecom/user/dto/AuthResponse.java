@@ -1,20 +1,19 @@
 package app.ecom.user.dto;
 
 public class AuthResponse {
-
-    private String message;
     private String token;
+    private String username;
 
-    public AuthResponse(String message, String token) {
-        this.message = message;
+    // optional (good for frontend)
+    private Long userId;
+
+    public AuthResponse(String token, String username, Long userId) {
         this.token = token;
+        this.username = username;
+        this.userId = userId;
     }
 
-    public String getMessage() {
-        return message;
-    }
-
-    public String getToken() {
-        return token;
-    }
+    public String getToken() { return token; }
+    public String getUsername() { return username; }
+    public Long getUserId() { return userId; }
 }

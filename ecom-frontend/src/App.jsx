@@ -5,6 +5,7 @@ import Register from "./pages/Register";
 import Navbar from "./components/Navbar";
 import Products from "./pages/Products";
 import Cart from "./pages/Cart";
+import Payment from "./pages/Payment";
 
 function App() {
   const location = useLocation();
@@ -21,12 +22,15 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-         {/* ✅ Main products page */}
+         {/* Main products page */}
           <Route path="/products" element={<Products />} />
 
-          {/* ✅ Category-based products */}
+          {/* Category-based products */}
           <Route path="/products/:category" element={<Products />} />
           <Route path="/cart" element={<Cart />} />
+           <Route path="/payment" element={<Payment />} />
+
+
       </Routes>
     </>
   );

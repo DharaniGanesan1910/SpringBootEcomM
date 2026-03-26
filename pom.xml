@@ -1,4 +1,8 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>app.ecom</groupId>
@@ -7,26 +11,10 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>user</module>
         <module>product-service</module>
         <module>urban_vogue-cart</module>
+        <module>payment_service</module>
     </modules>
-<<<<<<< HEAD
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot</artifactId>
-            <version>4.0.4</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-autoconfigure</artifactId>
-            <version>4.0.4</version>
-            <scope>compile</scope>
-        </dependency>
-    </dependencies>
-=======
 
-
->>>>>>> fdfa65010b18643265c5be2059878484d32a5368
 </project>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ added
 import cartApi from "../api/cartApi";
 import bgImage from "../assets/background.png";
 
@@ -19,6 +20,8 @@ export default function Cart() {
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState("");
 
+  const navigate = useNavigate(); // ✅ added
+
   const showToast = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => setToast(""), 2500);
@@ -27,7 +30,8 @@ export default function Cart() {
   /* Load cart */
   const loadCart = useCallback(() => {
     setLoading(true);
-    cartApi.getCart()
+    cartApi
+      .getCart()
       .then(setCart)
       .catch(() => showToast("Could not load cart"))
       .finally(() => setLoading(false));
@@ -81,6 +85,11 @@ export default function Cart() {
     }
   };
 
+   const handleCheckout = () => {
+      navigate("/payment", { state: { amount: grand } }); // ✅ send total
+    };
+
+
   return (
     <div style={styles.container}>
       <div style={styles.overlay} />
@@ -102,10 +111,9 @@ export default function Cart() {
             <div style={styles.grid}>
               {items.map((item) => (
                 <div key={item.productId} style={styles.card}>
-                  {/* Left side: image + product info */}
                   <div style={styles.cardLeft}>
                     <img
-                      src={item.imageUrl || null}
+                      src={item.imageUrl || ""}
                       alt={item.productName}
                       style={styles.image}
                     />
@@ -115,7 +123,6 @@ export default function Cart() {
                     </div>
                   </div>
 
-                  {/* Right side: qty & remove */}
                   <div style={styles.cardRight}>
                     <div style={styles.qty}>
                       <button
@@ -150,9 +157,16 @@ export default function Cart() {
               <p>Subtotal: ₹{fmt(subtotal)}</p>
               <p>GST: ₹{fmt(tax)}</p>
               <h3>Total: ₹{fmt(grand)}</h3>
+
               <div style={styles.summaryButtons}>
-                <button style={styles.checkout}>Checkout</button>
-                <button style={styles.clear} onClick={handleClear}>Clear Cart</button>
+                {/* ✅ Updated */}
+                <button style={styles.checkout} onClick={handleCheckout}>
+                  Checkout
+                </button>
+
+                <button style={styles.clear} onClick={handleClear}>
+                  Clear Cart
+                </button>
               </div>
             </div>
           </>
@@ -190,7 +204,12 @@ const styles = {
     color: "#fff",
   },
   brand: { fontSize: "20px", fontWeight: "bold", cursor: "pointer" },
-  content: { position: "relative", zIndex: 1, padding: "120px 30px", color: "#fff" },
+  content: {
+    position: "relative",
+    zIndex: 1,
+    padding: "120px 30px",
+    color: "#fff",
+  },
   title: { fontSize: "36px", marginBottom: "20px" },
   text: { color: "#ccc" },
 
@@ -234,7 +253,14 @@ const styles = {
   name: { fontSize: "18px" },
   price: { color: "#ddd" },
   qty: { display: "flex", gap: "10px" },
-  remove: { marginTop: "5px", color: "red", background: "none", border: "none", cursor: "pointer" },
+
+  remove: {
+    marginTop: "5px",
+    color: "red",
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+  },
 
   summary: {
     marginTop: "30px",
@@ -255,8 +281,25 @@ const styles = {
     justifyContent: "center",
   },
 
-  checkout: { marginTop: "10px", padding: "10px", width: "48%", background: "#fff", color: "#000", border: "none", cursor: "pointer" },
-  clear: { marginTop: "10px", padding: "10px", width: "48%", background: "transparent", border: "1px solid #fff", color: "#fff", cursor: "pointer" },
+  checkout: {
+    marginTop: "10px",
+    padding: "10px",
+    width: "48%",
+    background: "#fff",
+    color: "#000",
+    border: "none",
+    cursor: "pointer",
+  },
+
+  clear: {
+    marginTop: "10px",
+    padding: "10px",
+    width: "48%",
+    background: "transparent",
+    border: "1px solid #fff",
+    color: "#fff",
+    cursor: "pointer",
+  },
 
   toast: {
     position: "fixed",
