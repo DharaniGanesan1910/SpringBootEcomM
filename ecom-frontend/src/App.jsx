@@ -6,6 +6,14 @@ import Navbar from "./components/Navbar";
 import Products from "./pages/Products";
 import Cart from "./pages/Cart";
 import Payment from "./pages/Payment";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
+import AddProduct from "./pages/AddProduct";
+import ManageProducts from "./pages/ManageProducts";
+import EditProduct from "./pages/EditProduct";
+import AddCategory from "./pages/AddCategory";
+import ManageCategories from "./pages/ManageCategories";
+import EditCategory from "./pages/EditCategory";
 
 function App() {
   const location = useLocation();
@@ -30,6 +38,14 @@ function App() {
           <Route path="/cart" element={<Cart />} />
            <Route path="/payment" element={<Payment />} />
 
+<Route path="/admin-login" element={<AdminLogin />} />
+<Route path="/admin" element={<AdminDashboard />} />
+<Route path="/add-product" element={<AddProduct />} />
+<Route path="/manage-products" element={<ManageProducts />} />
+<Route path="/edit-product/:id" element={<EditProduct />} />
+<Route path="/add-category" element={<AddCategory />} />
+<Route path="/manage-categories" element={<ManageCategories />} />
+<Route path="/edit-category/:id" element={<EditCategory />} />
 
       </Routes>
     </>

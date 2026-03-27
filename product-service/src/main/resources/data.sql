@@ -1,8 +1,6 @@
 
-INSERT INTO categories (category_id, name) VALUES
-(1, 'Men'),
-(2, 'Women'),
-(3, 'Kids');
+INSERT INTO categories (name)
+VALUES ('Men'), ('Women'), ('Kids');
 
 INSERT INTO products
 (brand, category_id, description, image_path, material, product_name, price, stock_quantity)

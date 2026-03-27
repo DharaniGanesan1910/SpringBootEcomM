@@ -74,12 +74,31 @@ const data = await loginUser({ username, password });
           Login
         </button>
 
+
+<button
+   type="button"
+   onClick={() => navigate("/admin-login")}
+   style={styles.adminButton}
+   onMouseEnter={(e) => {
+     e.target.style.backgroundColor = "transparent";
+     e.target.style.color = "#fff";
+   }}
+   onMouseLeave={(e) => {
+     e.target.style.backgroundColor = "#fff";
+     e.target.style.color = "#000";
+   }}
+ >
+   Login as Admin
+ </button>
+
+
         <p style={styles.bottomText}>
           Don't have an account?{" "}
           <Link to="/register" style={styles.link}>
             Sign up
           </Link>
         </p>
+
 
         <p style={styles.bottomText}>
           <Link to="/" style={styles.link}>
@@ -174,6 +193,19 @@ const styles = {
     textDecoration: "none",
     fontWeight: "bold",
   },
+adminButton: {
+  padding: "12px",
+  border: "1px solid #fff",
+  background: "#fff",
+  color: "#000",
+  cursor: "pointer",
+  fontSize: "13px",
+  letterSpacing: "2px",
+  textTransform: "uppercase",
+  fontFamily: "'Georgia', serif",
+  transition: "all 0.3s ease",
+  borderRadius: "2px",
+},
 };
 
 export default Login;

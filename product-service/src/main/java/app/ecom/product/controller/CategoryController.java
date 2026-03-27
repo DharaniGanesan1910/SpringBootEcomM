@@ -2,13 +2,14 @@ package app.ecom.product.controller;
 
 import app.ecom.product.entity.Category;
 import app.ecom.product.service.CategoryService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/categories")
-@CrossOrigin(origins = "*") // allow frontend
+@RequestMapping("/categories")
+@CrossOrigin(origins = "http://localhost:5173")
 public class CategoryController {
 
     private final CategoryService categoryService;
@@ -33,5 +34,20 @@ public class CategoryController {
     @GetMapping("/{id}")
     public Category getCategory(@PathVariable Long id) {
         return categoryService.getCategoryById(id);
+    }
+
+    // ✅ UPDATE Category
+    @PutMapping("/{id}")
+    public Category updateCategory(@PathVariable Long id,
+                                   @RequestBody Category category) {
+        return categoryService.updateCategory(id, category);
+    }
+
+
+    // ✅ Delete Category
+    @DeleteMapping("/{id}")
+    public String deleteCategory(@PathVariable Long id) {
+        categoryService.deleteCategory(id);
+        return "Category deleted successfully";
     }
 }

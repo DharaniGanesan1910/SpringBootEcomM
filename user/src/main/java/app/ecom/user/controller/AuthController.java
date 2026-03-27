@@ -37,6 +37,7 @@ public class AuthController {
         try {
             AuthResponse response = authService.login(request);
             return ResponseEntity.ok(response);
+
         } catch (Exception e) {
             e.printStackTrace(); // 🔥 important for debugging
             return ResponseEntity.badRequest().body(e.getMessage());
