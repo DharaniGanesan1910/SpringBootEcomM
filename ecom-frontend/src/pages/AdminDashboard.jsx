@@ -18,11 +18,14 @@ function AdminDashboard() {
         {/* Top Bar */}
         <div style={styles.topBar}>
           <h2 style={styles.title}>Admin Dashboard</h2>
+
+
           <button style={styles.logoutBtn} onClick={handleLogout}>
             Logout
           </button>
-        </div>
 
+        </div>
+<h3>Welcome Back,Admin!!</h3>
         {/* Cards */}
         <div style={styles.cardContainer}>
           <div style={styles.card} onClick={() => navigate("/add-product")}>
@@ -45,7 +48,7 @@ function AdminDashboard() {
             <p>Edit / Delete categories</p>
           </div>
 
-          <div style={styles.card} onClick={() => navigate("/users")}>
+          <div style={styles.card} onClick={() => navigate("/admin/users")}>
             <h3>View Users</h3>
             <p>Manage users</p>
           </div>

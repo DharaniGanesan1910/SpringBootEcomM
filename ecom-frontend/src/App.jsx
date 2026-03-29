@@ -14,6 +14,7 @@ import EditProduct from "./pages/EditProduct";
 import AddCategory from "./pages/AddCategory";
 import ManageCategories from "./pages/ManageCategories";
 import EditCategory from "./pages/EditCategory";
+import AdminUsers from "./pages/AdminUsers";
 
 function App() {
   const location = useLocation();
@@ -46,6 +47,7 @@ function App() {
 <Route path="/add-category" element={<AddCategory />} />
 <Route path="/manage-categories" element={<ManageCategories />} />
 <Route path="/edit-category/:id" element={<EditCategory />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
 
       </Routes>
     </>

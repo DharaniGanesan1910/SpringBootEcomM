@@ -19,32 +19,38 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthFilter jwtAuthFilter;
 
-    // ✅ Authentication Manager (required by Spring Security)
+    // ✅ Authentication Manager
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 
     // ✅ Main Security Configuration
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
 
-                // ✅ ENABLE CORS
+                // ✅ Enable CORS
                 .cors(cors -> {})
 
+                // ✅ Stateless session (JWT)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
+                // ✅ Authorization rules
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+
+                        // 🔥 ADMIN ONLY APIs
+                                .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+                        // ✅ All other APIs require login
                         .anyRequest().authenticated()
                 )
 
+                // ✅ JWT Filter
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

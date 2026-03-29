@@ -9,6 +9,8 @@ import app.ecom.user.util.JwtUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -34,19 +36,20 @@ public class AuthServiceImpl implements AuthService {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new BadRequestException("Passwords do not match");
         }
-
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+
         user.setRole("USER");
+        user.setEnabled(true);  // ✅ important
 
         userRepository.save(user);
 
-        // ✅ GENERATE TOKEN (THIS WAS MISSING)
         String token = jwtUtil.generateToken(user.getUsername(), user.getId());
 
         return new AuthResponse(token, user.getUsername(), user.getId());
     }
+
     @Override
     public AuthResponse login(LoginRequest request) {
 
@@ -57,7 +60,13 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException("Invalid username or password");
         }
 
-        // ✅ Generate JWT token
+        // 🔥 IMPORTANT: block disabled users
+        if (!user.isEnabled()) {
+            throw new BadRequestException("Account is disabled");
+        }
+
         String token = jwtUtil.generateToken(user.getUsername(), user.getId());
-        return new AuthResponse(token, user.getUsername(), user.getId());    }
+
+        return new AuthResponse(token, user.getUsername(), user.getId());
+    }
 }

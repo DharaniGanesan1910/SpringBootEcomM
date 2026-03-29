@@ -17,17 +17,17 @@ public class User {
     private String password;
 
     private String role;
-
+    private boolean enabled = true;
     public User() {}
 
-    public User(Long id, String username, String password, String role) {
+    public User(Long id, String username, String password, String role, boolean enabled) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.role = role;
+        this.enabled = enabled;
     }
-
-    // Getters & Setters
+// Getters & Setters
 
     public Long getId() { return id; }
 
@@ -44,4 +44,12 @@ public class User {
     public String getRole() { return role; }
 
     public void setRole(String role) { this.role = role; }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
 }
