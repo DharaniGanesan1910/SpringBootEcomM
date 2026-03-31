@@ -2,6 +2,7 @@ package app.ecom.payment_service.controller;
 
 import app.ecom.payment_service.entity.Wallet;
 import app.ecom.payment_service.service.PaymentService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,14 +16,15 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
 
-    // ✅ Add money
+    // ✅ ADMIN: Add money to user wallet
     @PostMapping("/add")
     public Wallet addMoney(@RequestParam Long userId,
                            @RequestParam Double amount) {
+
         return paymentService.addMoney(userId, amount);
     }
 
-    // ✅ Pay with orderId
+    // ✅ Pay using wallet
     @PostMapping("/pay")
     public String pay(@RequestParam Long userId,
                       @RequestParam Double amount,
@@ -31,9 +33,21 @@ public class PaymentController {
         return paymentService.pay(userId, amount, orderId);
     }
 
-    // ✅ Get balance
+    // ✅ Get wallet balance
     @GetMapping("/balance/{userId}")
     public Double getBalance(@PathVariable Long userId) {
         return paymentService.getBalance(userId);
     }
+
+    @PostMapping("/refund")
+    public ResponseEntity<String> refund(
+            @RequestParam Long userId,
+            @RequestParam Double amount,
+            @RequestParam Long orderId) {
+
+        return ResponseEntity.ok(
+                paymentService.refund(userId, amount, orderId)
+        );
+    }
+
 }

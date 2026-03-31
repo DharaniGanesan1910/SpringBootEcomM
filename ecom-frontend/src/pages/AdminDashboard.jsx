@@ -53,7 +53,7 @@ function AdminDashboard() {
             <p>Manage users</p>
           </div>
 
-          <div style={styles.card} onClick={() => navigate("/orders")}>
+          <div style={styles.card} onClick={() => navigate("/admin/orders")}>
             <h3>Orders</h3>
             <p>Track customer orders</p>
           </div>

@@ -42,11 +42,16 @@ public class SecurityConfig {
 
                 // ✅ Authorization rules
                 .authorizeHttpRequests(auth -> auth
+                        // 🔓 Public APIs
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // 👤 USER APIs (address, profile, etc.)
+                        .requestMatchers("/api/address/**").authenticated()
+
                         // 🔥 ADMIN ONLY APIs
-                                .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
-                        // ✅ All other APIs require login
+                        .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+
+                        // 🔐 All others require login
                         .anyRequest().authenticated()
                 )
 

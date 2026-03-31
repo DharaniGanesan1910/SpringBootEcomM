@@ -9,8 +9,6 @@ import app.ecom.user.util.JwtUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -26,6 +24,7 @@ public class AuthServiceImpl implements AuthService {
         this.jwtUtil = jwtUtil;
     }
 
+    // ✅ SIGNUP
     @Override
     public AuthResponse signup(SignupRequest request) {
 
@@ -36,20 +35,31 @@ public class AuthServiceImpl implements AuthService {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new BadRequestException("Passwords do not match");
         }
+
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-
-        user.setRole("USER");
-        user.setEnabled(true);  // ✅ important
+        user.setRole("USER");   // ✅ always uppercase
+        user.setEnabled(true);  // ✅ enable by default
 
         userRepository.save(user);
 
-        String token = jwtUtil.generateToken(user.getUsername(), user.getId());
+        // ✅ Generate token WITH ROLE
+        String token = jwtUtil.generateToken(
+                user.getUsername(),
+                user.getId(),
+                user.getRole()
+        );
 
-        return new AuthResponse(token, user.getUsername(), user.getId());
+        return new AuthResponse(
+                token,
+                user.getUsername(),
+                user.getId(),
+                user.getRole()   // ✅ include role
+        );
     }
 
+    // ✅ LOGIN
     @Override
     public AuthResponse login(LoginRequest request) {
 
@@ -60,13 +70,23 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException("Invalid username or password");
         }
 
-        // 🔥 IMPORTANT: block disabled users
+        // 🔥 Block disabled users
         if (!user.isEnabled()) {
             throw new BadRequestException("Account is disabled");
         }
 
-        String token = jwtUtil.generateToken(user.getUsername(), user.getId());
+        // ✅ Generate token WITH ROLE
+        String token = jwtUtil.generateToken(
+                user.getUsername(),
+                user.getId(),
+                user.getRole()
+        );
 
-        return new AuthResponse(token, user.getUsername(), user.getId());
+        return new AuthResponse(
+                token,
+                user.getUsername(),
+                user.getId(),
+                user.getRole()   // ✅ FIXED (was missing)
+        );
     }
 }

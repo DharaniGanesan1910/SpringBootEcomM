@@ -18,17 +18,18 @@ public class JwtUtil {
     }
 
     // ✅ Generate JWT with userId
-    public String generateToken(String username, Long userId) {
+    public String generateToken(String username, Long userId, String role) {
         return Jwts.builder()
                 .setSubject(username)
-                .claim("userId", userId) // ✅ IMPORTANT
+                .claim("userId", userId)
+                .claim("role", role) // ✅ ADD THIS
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION))
                 .signWith(getSignKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    private Claims extractAllClaims(String token) {
+    public Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSignKey())
                 .build()

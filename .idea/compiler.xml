@@ -8,6 +8,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="product-service" />
         <module name="cart-service" />
+        <module name="order-service" />
         <module name="payment_service" />
         <module name="user" />
       </profile>
@@ -16,6 +17,7 @@
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="cart-service" options="-parameters" />
+      <module name="order-service" options="-parameters" />
       <module name="payment_service" options="-parameters" />
       <module name="product-service" options="-parameters" />
       <module name="user" options="-parameters" />

@@ -15,7 +15,11 @@ import AddCategory from "./pages/AddCategory";
 import ManageCategories from "./pages/ManageCategories";
 import EditCategory from "./pages/EditCategory";
 import AdminUsers from "./pages/AdminUsers";
-
+import AdminWallet from "./pages/AdminWallet";
+import Orders from "./pages/Orders";
+import OrderHistory from "./pages/OrderHistory";
+import AdminOrders from "./pages/AdminOrders";
+import AddressBook from "./pages/AddressBook"
 function App() {
   const location = useLocation();
 
@@ -47,7 +51,12 @@ function App() {
 <Route path="/add-category" element={<AddCategory />} />
 <Route path="/manage-categories" element={<ManageCategories />} />
 <Route path="/edit-category/:id" element={<EditCategory />} />
-        <Route path="/admin/users" element={<AdminUsers />} />
+<Route path="/admin/users" element={<AdminUsers />} />
+<Route path="/wallet" element={<AdminWallet />} />
+<Route path="/orders" element={<Orders />} />
+<Route path="/order-history" element={<OrderHistory />} />
+<Route path="/admin/orders" element={<AdminOrders />} />
+<Route path="/address-book" element={<AddressBook />} />
 
       </Routes>
     </>

@@ -86,7 +86,7 @@ export default function Cart() {
   };
 
    const handleCheckout = () => {
-      navigate("/payment", { state: { amount: grand } }); // ✅ send total
+      navigate("/payment", { state: { amount: grand, items: cart   } }); // ✅ send total
     };
 
 
@@ -180,19 +180,17 @@ export default function Cart() {
 
 /* ─── Styles ─── */
 const styles = {
-  container: {
-    minHeight: "100vh",
-    backgroundImage: `url(${bgImage})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundAttachment: "fixed",
-    position: "relative",
-    fontFamily: "Georgia",
-  },
+ container: {
+   height: "100vh",          // fixed viewport
+   position: "relative",
+   fontFamily: "Georgia",
+ },
   overlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.7)",
+    backgroundImage: `url(${bgImage})`,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
     zIndex: 0,
   },
   navbar: {
@@ -207,10 +205,12 @@ const styles = {
   content: {
     position: "relative",
     zIndex: 1,
-    padding: "120px 30px",
+    height: "100vh",          // important
+    overflowY: "auto",        // ONLY this scrolls
+    padding: "120px 30px 80px",
     color: "#fff",
   },
-  title: { fontSize: "36px", marginBottom: "20px" },
+  title: { color: "white", fontSize: "36px", marginBottom: "20px" },
   text: { color: "#ccc" },
 
   grid: {

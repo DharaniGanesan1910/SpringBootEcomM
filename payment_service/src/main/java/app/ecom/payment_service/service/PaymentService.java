@@ -70,4 +70,23 @@ public class PaymentService {
                 .map(Wallet::getBalance)
                 .orElse(0.0);
     }
+    public String refund(Long userId, Double amount, Long orderId) {
+
+        Wallet wallet = walletRepo.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Wallet not found"));
+
+        // ✅ Add money back
+        wallet.setBalance(wallet.getBalance() + amount);
+        walletRepo.save(wallet);
+
+        // ✅ Record transaction
+        Transaction tx = new Transaction();
+        tx.setUserId(userId);
+        tx.setAmount(amount);
+        tx.setType("REFUND");   // 🔥 important for tracking
+        tx.setOrderId(orderId);
+        transactionRepo.save(tx);
+
+        return "Refund successful";
+    }
 }
