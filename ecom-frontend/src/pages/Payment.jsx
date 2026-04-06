@@ -40,6 +40,7 @@ const items = Array.isArray(rawCart)
     try {
       const token = localStorage.getItem("token");
       if (!token) throw new Error("no token");
+
       return jwtDecode(token).userId;
     } catch {
       showToast("Session expired. Please login again.");
@@ -54,8 +55,16 @@ const items = Array.isArray(rawCart)
       try {
         const uid = getUserId();
         if (!uid) return;
-        const res = await axios.get(`${PAYMENT_BASE_URL}/balance/${uid}`);
-        setWallet(res.data);
+const token = localStorage.getItem("token");
+
+const res = await axios.get(
+  `${PAYMENT_BASE_URL}/balance/${uid}`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);        setWallet(res.data);
       } catch { showToast("Error loading wallet balance."); }
       finally  { setWalletLoading(false); }
     })();
@@ -159,13 +168,22 @@ console.log("FINAL ITEMS:", items);
       });
 
       // ✅ PAYMENT
-      await axios.post(`${PAYMENT_BASE_URL}/pay`, null, {
-        params: {
-          userId,
-          amount: totalAmount,
-          orderId: order.id,
-        },
-      });
+      const token = localStorage.getItem("token");
+
+      await axios.post(
+        `${PAYMENT_BASE_URL}/pay`,
+        null,
+        {
+          params: {
+            userId,
+            amount: totalAmount,
+            orderId: order.id,
+          },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       // ✅ CLEAR CART
       try {

@@ -81,4 +81,20 @@ public class ProductServiceImpl implements ProductService {
     public List<Product> getProductsByCategory(Long categoryId) {
         return productRepository.findByCategoryId(categoryId);
     }
+    @Override
+    public Product reduceStock(Long productId, int quantity) {
+        Product product = getProductById(productId);
+        int updated = product.getStock() - quantity;
+        if (updated < 0) updated = 0;
+        product.setStock(updated);
+        return productRepository.save(product);
+    }
+
+    @Override
+    public Product restoreStock(Long productId, int quantity) {
+        Product product = getProductById(productId);
+        product.setStock(product.getStock() + quantity);
+        return productRepository.save(product);
+    }
+
 }

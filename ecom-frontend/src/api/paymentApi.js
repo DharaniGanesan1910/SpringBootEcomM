@@ -1,53 +1,80 @@
 import axios from "axios";
+import { jwtDecode } from "jwt-decode";
 
 const BASE_URL = "http://localhost:8083/payment";
 
+// ✅ COMMON AUTH HEADER
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
+// ✅ GET USER FROM TOKEN
+const getUser = () => {
+  const token = localStorage.getItem("token");
+
+  if (!token) throw new Error("No token found");
+
+  const decoded = jwtDecode(token);
+
+  return {
+    userId: decoded.userId,
+    username: decoded.sub,
+  };
+};
+
 const paymentApi = {
-  // ✅ Get Wallet Balance
-  getWalletBalance: async (userId) => {
-    const token = localStorage.getItem("token");
 
-    const res = await axios.get(`${BASE_URL}/balance/${userId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+  // ✅ GET WALLET BALANCE
+  getWalletBalance: async () => {
+    const { userId } = getUser();
 
-    return res.data;
-  },
-
-  // ✅ Make Payment
-  makePayment: async (amount) => {
-    const token = localStorage.getItem("token");
-    const username = localStorage.getItem("username");
-
-    const res = await axios.post(`${BASE_URL}/pay`, null, {
-      params: {
-        username,
-        amount,
-        orderId: 1, // 🔥 replace later with real orderId
-      },
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const res = await axios.get(
+      `${BASE_URL}/balance/${userId}`,
+      getAuthHeaders()
+    );
 
     return res.data;
   },
 
-  // ✅ ADMIN: Add Money to User Wallet
+  // ✅ MAKE PAYMENT (CORRECTED)
+  makePayment: async (amount, orderId) => {
+    const { userId } = getUser();
+
+    const res = await axios.post(
+      `${BASE_URL}/pay`,
+      null,
+      {
+        params: {
+          userId,     // ✅ FIXED (was username ❌)
+          amount,
+          orderId,    // ✅ dynamic (not hardcoded)
+        },
+        ...getAuthHeaders(), // ✅ include JWT
+      }
+    );
+
+    return res.data;
+  },
+
+  // ✅ ADMIN: ADD MONEY
   addMoneyToUser: async (userId, amount) => {
-    const token = localStorage.getItem("token");
-
-    const res = await axios.post(`${BASE_URL}/add`, null, {
-      params: {
-        userId,
-        amount,
-      },
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const res = await axios.post(
+      `${BASE_URL}/add`,
+      null,
+      {
+        params: {
+          userId,
+          amount,
+        },
+        ...getAuthHeaders(),
+      }
+    );
 
     return res.data;
   },

@@ -66,4 +66,18 @@ public class ProductController {
                 .map(ProductMapper::toDTO)
                 .toList();
     }
+    //  Reduce stock when order is placed - called by order-service
+    @PutMapping("/{id}/reduce-stock")
+    public ProductResponseDTO reduceStock(@PathVariable Long id,
+                                          @RequestParam int qty) {
+        return ProductMapper.toDTO(productService.reduceStock(id, qty));
+    }
+
+    //  Restore stock when order is cancelled - called by order-service
+    @PutMapping("/{id}/restore-stock")
+    public ProductResponseDTO restoreStock(@PathVariable Long id,
+                                           @RequestParam int qty) {
+        return ProductMapper.toDTO(productService.restoreStock(id, qty));
+    }
+
 }

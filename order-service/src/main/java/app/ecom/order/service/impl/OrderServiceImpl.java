@@ -70,8 +70,8 @@ public class OrderServiceImpl implements OrderService {
                             + "/reduce-stock?qty=" + dto.getQuantity();
                     restTemplate.put(url, null);
                 } catch (Exception e) {
-                    System.err.println("[WARN] Could not reduce stock for product "
-                            + dto.getProductId() + ": " + e.getMessage());
+                    e.printStackTrace();
+
                 }
             }
         }
