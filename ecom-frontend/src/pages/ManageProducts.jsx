@@ -7,14 +7,19 @@ function ManageProducts() {
   const [products, setProducts] = useState([]);
   const navigate = useNavigate();
 
-  // ✅ Fetch all products
+  // ✅ Fetch all products (WITH TOKEN 🔥)
   const fetchProducts = async () => {
     try {
-      const res = await axios.get("http://localhost:8082/products");
+      const res = await axios.get("http://localhost:8082/products", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+
       setProducts(res.data);
     } catch (err) {
-      console.error(err);
-      alert("Failed to fetch products");
+      console.error("Fetch error:", err);
+      alert("Failed to fetch products (Unauthorized or Server error)");
     }
   };
 
@@ -34,8 +39,8 @@ function ManageProducts() {
       alert("Deleted successfully");
       fetchProducts();
     } catch (err) {
-      console.error(err);
-      alert("Delete failed");
+      console.error("Delete error:", err);
+      alert("Delete failed (Unauthorized or Server error)");
     }
   };
 
@@ -54,40 +59,48 @@ function ManageProducts() {
         </button>
 
         <div style={styles.grid}>
-          {products.map((p) => (
-            <div
-              key={p.id}
-              style={styles.card}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "scale(1.05)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "scale(1)";
-              }}
-            >
-              <img src={p.imagePath} alt={p.name} style={styles.image} />
+          {products.length === 0 ? (
+            <p>No products found</p>
+          ) : (
+            products.map((p) => (
+              <div
+                key={p.id}
+                style={styles.card}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "scale(1.05)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "scale(1)";
+                }}
+              >
+                <img
+                  src={p.imagePath}
+                  alt={p.name}
+                  style={styles.image}
+                />
 
-              <h3>{p.name}</h3>
-              <p>₹ {p.price}</p>
-              <p>{p.availabilityStatus}</p>
+                <h3>{p.name}</h3>
+                <p>₹ {p.price}</p>
+                <p>{p.availabilityStatus}</p>
 
-              <div style={styles.actions}>
-                <button
-                  style={styles.editBtn}
-                  onClick={() => navigate(`/edit-product/${p.id}`)}
-                >
-                  Edit
-                </button>
+                <div style={styles.actions}>
+                  <button
+                    style={styles.editBtn}
+                    onClick={() => navigate(`/edit-product/${p.id}`)}
+                  >
+                    Edit
+                  </button>
 
-                <button
-                  style={styles.deleteBtn}
-                  onClick={() => handleDelete(p.id)}
-                >
-                  Delete
-                </button>
+                  <button
+                    style={styles.deleteBtn}
+                    onClick={() => handleDelete(p.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>
@@ -96,12 +109,12 @@ function ManageProducts() {
 
 const styles = {
   container: {
-    height: "100vh",                 // 🔥 fixed height
-    overflowY: "auto",               // 🔥 scroll only content
+    height: "100vh",
+    overflowY: "auto",
     backgroundImage: `url(${bgImage})`,
     backgroundSize: "cover",
     backgroundPosition: "center",
-    backgroundAttachment: "fixed",   // 🔥 KEY LINE (fix image)
+    backgroundAttachment: "fixed",
     position: "relative",
     fontFamily: "'Georgia', serif",
   },

@@ -7,14 +7,19 @@ function ManageCategories() {
   const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
 
-  // ✅ Fetch all categories
+  // ✅ Fetch all categories (WITH TOKEN 🔥)
   const fetchCategories = async () => {
     try {
-      const res = await axios.get("http://localhost:8082/categories");
+      const res = await axios.get("http://localhost:8082/categories", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+
       setCategories(res.data);
     } catch (err) {
-      console.error(err);
-      alert("Failed to fetch categories");
+      console.error("Fetch error:", err);
+      alert("Failed to fetch categories (Unauthorized or Server error)");
     }
   };
 
@@ -23,34 +28,34 @@ function ManageCategories() {
   }, []);
 
   // ✅ Delete category
-const handleDelete = async (id) => {
-  const confirmDelete = window.confirm(
-    "Are you sure you want to delete this category?"
-  );
-
-  if (!confirmDelete) return;
-
-  try {
-    const res = await axios.delete(
-      `http://localhost:8082/categories/${id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      }
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this category?"
     );
 
-    alert(res.data || "Category deleted ✅");
-    fetchCategories(); // refresh
-  } catch (err) {
-    console.error(err);
+    if (!confirmDelete) return;
 
-    const message =
-      err.response?.data || "Delete failed ❌";
+    try {
+      const res = await axios.delete(
+        `http://localhost:8082/categories/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
 
-    alert(message); // 🔥 THIS SHOWS YOUR CUSTOM MESSAGE
-  }
-};
+      alert(res.data || "Category deleted ✅");
+      fetchCategories(); // refresh
+    } catch (err) {
+      console.error("Delete error:", err);
+
+      const message =
+        err.response?.data || "Delete failed ❌";
+
+      alert(message);
+    }
+  };
 
   return (
     <div style={styles.container}>
@@ -67,36 +72,40 @@ const handleDelete = async (id) => {
         </button>
 
         <div style={styles.grid}>
-          {categories.map((c) => (
-            <div
-              key={c.id}
-              style={styles.card}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "scale(1.05)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "scale(1)";
-              }}
-            >
-              <h3>{c.name}</h3>
+          {categories.length === 0 ? (
+            <p>No categories found</p>
+          ) : (
+            categories.map((c) => (
+              <div
+                key={c.id}
+                style={styles.card}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "scale(1.05)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "scale(1)";
+                }}
+              >
+                <h3>{c.name}</h3>
 
-              <div style={styles.actions}>
-                <button
-                  style={styles.editBtn}
-                  onClick={() => navigate(`/edit-category/${c.id}`)}
-                >
-                  Edit
-                </button>
+                <div style={styles.actions}>
+                  <button
+                    style={styles.editBtn}
+                    onClick={() => navigate(`/edit-category/${c.id}`)}
+                  >
+                    Edit
+                  </button>
 
-                <button
-                  style={styles.deleteBtn}
-                  onClick={() => handleDelete(c.id)}
-                >
-                  Delete
-                </button>
+                  <button
+                    style={styles.deleteBtn}
+                    onClick={() => handleDelete(c.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>
