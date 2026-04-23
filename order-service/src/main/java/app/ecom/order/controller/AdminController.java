@@ -20,17 +20,15 @@ public class AdminController {
     private OrderRepository orderRepository;
 
     @GetMapping("/orders")
-    public List<Order> getAllOrders() {
-        return orderRepository.findAll();
+    public List<OrderResponseDTO> getAllOrders() {
+        return orderService.getAllOrders();
     }
 
     @PutMapping("/orders/{id}/status")
-    public Order updateStatus(@PathVariable Long id, @RequestParam String status) {
-
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-
-        order.setStatus(status);
-        return orderRepository.save(order);
+    public OrderResponseDTO updateStatus(
+            @PathVariable Long id,
+            @RequestParam String status
+    ) {
+        return orderService.updateOrderStatus(id, status);
     }
 }

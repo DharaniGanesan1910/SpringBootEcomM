@@ -18,47 +18,58 @@ function EditProduct() {
     imagePath: "",
   });
 
-  // ✅ Fetch product
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState(""); // 'success' | 'error'
+
+  // ✅ Fetch product with JWT
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const res = await axios.get(`http://localhost:8082/products/${id}`);
+        const token = localStorage.getItem("token");
+        if (!token) throw new Error("No token found");
+
+        const res = await axios.get(`http://localhost:8082/products/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
         setProduct(res.data);
       } catch (err) {
         console.error(err);
-        alert("Failed to load product");
+        setStatusMessage("❌ Failed to load product (check your login/role)");
+        setStatusType("error");
       }
     };
 
     fetchProduct();
   }, [id]);
 
-  // ✅ Handle change
+  // ✅ Handle input changes
   const handleChange = (e) => {
     setProduct({ ...product, [e.target.name]: e.target.value });
+    setStatusMessage(""); // clear previous message
   };
 
-  // ✅ Update product
+  // ✅ Update product with JWT
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      await axios.put(
-        `http://localhost:8082/products/${id}`,
-        product,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
-      );
+      const token = localStorage.getItem("token");
+      if (!token) throw new Error("No token found");
 
-      alert("Product updated successfully!");
-      navigate("/manage-products");
+      await axios.put(`http://localhost:8082/products/${id}`, product, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
+      setStatusMessage("✅ Product updated successfully!");
+      setStatusType("success");
+
+      // Optional: navigate after 2 seconds
+      // setTimeout(() => navigate("/manage-products"), 2000);
     } catch (err) {
       console.error(err);
-      alert("Update failed");
+      setStatusMessage("❌ Update failed. Please check your role or try again.");
+      setStatusType("error");
     }
   };
 
@@ -139,18 +150,7 @@ function EditProduct() {
           style={styles.input}
         />
 
-        <button
-          type="submit"
-          style={styles.button}
-          onMouseEnter={(e) => {
-            e.target.style.backgroundColor = "transparent";
-            e.target.style.color = "#fff";
-          }}
-          onMouseLeave={(e) => {
-            e.target.style.backgroundColor = "#fff";
-            e.target.style.color = "#000";
-          }}
-        >
+        <button type="submit" style={styles.button}>
           Update Product
         </button>
 
@@ -161,6 +161,19 @@ function EditProduct() {
         >
           Back
         </button>
+
+        {statusMessage && (
+          <div
+            style={{
+              marginTop: "15px",
+              textAlign: "center",
+              fontWeight: "bold",
+              color: statusType === "success" ? "#4BB543" : "#FF4C4C",
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
       </form>
     </div>
   );
@@ -177,13 +190,11 @@ const styles = {
     position: "relative",
     fontFamily: "'Georgia', serif",
   },
-
   overlay: {
     position: "fixed",
     inset: 0,
     backgroundColor: "rgba(0,0,0,0.65)",
   },
-
   form: {
     position: "relative",
     zIndex: 1,
@@ -198,7 +209,6 @@ const styles = {
     gap: "12px",
     borderRadius: "4px",
   },
-
   title: {
     textAlign: "center",
     color: "#fff",
@@ -207,7 +217,6 @@ const styles = {
     textTransform: "uppercase",
     fontSize: "22px",
   },
-
   input: {
     padding: "11px",
     border: "1px solid rgba(255,255,255,0.3)",
@@ -215,7 +224,6 @@ const styles = {
     color: "#fff",
     outline: "none",
   },
-
   textarea: {
     padding: "11px",
     minHeight: "70px",
@@ -224,7 +232,6 @@ const styles = {
     color: "#fff",
     outline: "none",
   },
-
   button: {
     padding: "12px",
     border: "1px solid #fff",
@@ -236,7 +243,6 @@ const styles = {
     textTransform: "uppercase",
     transition: "all 0.3s ease",
   },
-
   backButton: {
     padding: "10px",
     border: "1px solid #aaa",

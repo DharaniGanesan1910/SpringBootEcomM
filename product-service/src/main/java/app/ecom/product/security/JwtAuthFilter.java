@@ -1,6 +1,5 @@
 package app.ecom.product.security;
 
-import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,58 +29,43 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         final String authHeader = request.getHeader("Authorization");
 
-        String token;
-        String username;
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            try {
+                if (jwtUtil.validateToken(token)) {
+                    String username = jwtUtil.extractUsername(token);
+                    String role = jwtUtil.extractRole(token); // Should be "ADMIN"
 
-        // ❌ No token → reject
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("Unauthorized: Missing or invalid token");
-            return;
-        }
+                    // ⚡ Use hasAuthority("ADMIN") in SecurityConfig
+                    SimpleGrantedAuthority authority = new SimpleGrantedAuthority(role);
 
-        token = authHeader.substring(7);
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    username,
+                                    null,
+                                    Collections.singletonList(authority)
+                            );
 
-        try {
-            // ❌ Invalid token
-            if (!jwtUtil.validateToken(token)) {
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                } else {
+                    throw new RuntimeException("Invalid JWT");
+                }
+            } catch (Exception e) {
+                SecurityContextHolder.clearContext();
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.getWriter().write("Unauthorized: Invalid token");
-                return;
+                response.setContentType("application/json");
+                response.getWriter().write("{\"message\":\"Unauthorized: token required or invalid\"}");
+                return; // stop filter chain
             }
-
-            // ✅ Extract data
-            username = jwtUtil.extractUsername(token);
-            String role = jwtUtil.extractRole(token);
-
-            // ✅ Set authority
-            SimpleGrantedAuthority authority =
-                    new SimpleGrantedAuthority(role);
-
-            UsernamePasswordAuthenticationToken authToken =
-                    new UsernamePasswordAuthenticationToken(
-                            username,
-                            null,
-                            Collections.singletonList(authority)
-                    );
-
-            SecurityContextHolder.getContext().setAuthentication(authToken);
-
-        } catch (Exception e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("Unauthorized: Token processing failed");
-            return;
         }
 
-        // ✅ Continue request
         filterChain.doFilter(request, response);
     }
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
-
-        // ✅ Skip JWT for internal APIs
-        return path.startsWith("/products/") &&
-                (path.contains("/reduce-stock") || path.contains("/restore-stock"));
+        return path.startsWith("/images/") ||
+                (path.startsWith("/products/") && (path.contains("/reduce-stock") || path.contains("/restore-stock")));
     }
 }

@@ -206,8 +206,8 @@ console.log("FINAL ITEMS:", items);
 
   return (
     <div style={s.container}>
-      <div style={s.overlay} />
-
+      <div style={s.bgImage}></div>   {/* ✅ fixed background */}
+      <div style={s.overlay}></div>   {/* ✅ dark overlay */}
       <div style={s.content}>
         <h1 style={s.pageTitle}>Checkout</h1>
 
@@ -336,16 +336,50 @@ const fmt = (n) =>
   Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const s = {
-  container: {
-    minHeight: "100vh", backgroundImage: `url(${bgImage})`,
-    backgroundSize: "cover", backgroundPosition: "center",
-    position: "relative", fontFamily: "Georgia",
-  },
-  overlay: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.78)" },
-  content: {
-    position: "relative", zIndex: 1, color: "#fff",
-    padding: "80px 20px 60px", display: "flex", flexDirection: "column", alignItems: "center",
-  },
+    container: {
+       minHeight: "100vh",
+       width: "100%",
+       backgroundSize: "cover",
+       position: "relative",
+       fontFamily: "Georgia",
+     },
+     overlay: {
+       position: "fixed",
+       inset: 0,
+       background: "rgba(0,0,0,0.78)",
+       pointerEvents: "none",
+     },
+     content: {
+       position: "relative",
+       zIndex: 1,
+       color: "#fff",
+       padding: "80px 20px 60px",
+       maxHeight: "100vh",      // fits inside container
+       width: "100%",
+       overflowY: "auto",       // scrollable content
+       display: "flex",
+       flexDirection: "column",
+       alignItems: "center",
+     },
+    overlay: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(0,0,0,0.78)",
+      pointerEvents: "none",
+        zIndex: -1,     // allow clicks on content
+    },
+bgImage: {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  backgroundImage: `url(${bgImage})`,
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+  zIndex: -2,
+},
+
   pageTitle: {color: "white",  fontSize: 32, fontWeight: "bold", letterSpacing: 3, marginBottom: 24 },
   info:      { color: "#aaa" },
   card: {

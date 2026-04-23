@@ -10,28 +10,33 @@ function Login() {
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
-    e.preventDefault();
+     e.preventDefault();
 
-    try {
-const data = await loginUser({ username, password });
-      // ✅ Logic: Debug Logs
-      console.log("Login response:", data);
-      console.log("Token:", data.token);
+     try {
+       const data = await loginUser({ username, password });
 
-      // ✅ Logic: Store JWT token & username
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("username", username);
+       console.log("Login response:", data);
+       console.log("Token:", data.token);
 
-      alert(data.message || "Login successful!");
+       // ✅ Store token
+       localStorage.setItem("token", data.token);
+       localStorage.setItem("username", username);
 
-      // ✅ Logic: Redirect
-      navigate("/products");
+       // ❌ REMOVE alert
+       // alert(data.message || "Login successful!");
 
-    } catch (err) {
-      console.error("Login error:", err);
-      alert(err?.message || err);
-    }
-  };
+       // ✅ Redirect directly
+       navigate("/products");
+
+     } catch (err) {
+       console.error("Login error:", err);
+
+       // ❌ REMOVE alert
+       // alert(err?.message || err);
+
+       // ✅ Optional: show error in UI (better)
+     }
+   };
 
   return (
     <div style={styles.container}>

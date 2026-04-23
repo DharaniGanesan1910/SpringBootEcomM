@@ -6,12 +6,12 @@ import bgImage from "../assets/background.png";
 function AddCategory() {
   const navigate = useNavigate();
 
-  const [category, setCategory] = useState({
-    name: "",
-  });
+  const [category, setCategory] = useState({ name: "" });
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState(""); // 'success' | 'error'
 
   const handleChange = (e) => {
-    setCategory({ ...category, name: e.target.value });
+    setCategory({ ...category, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
@@ -24,12 +24,16 @@ function AddCategory() {
         },
       });
 
-      alert("Category added successfully ✅");
-      navigate("/admin");
+      setStatusMessage("✅ Category added successfully!");
+      setStatusType("success");
+      setCategory({ name: "" }); // clear input
+      // Optional: navigate after a delay if desired
+      // setTimeout(() => navigate("/admin"), 2000);
 
     } catch (err) {
       console.error(err);
-      alert("Failed to add category ❌");
+      setStatusMessage("❌ Failed to add category");
+      setStatusType("error");
     }
   };
 
@@ -71,6 +75,20 @@ function AddCategory() {
         >
           Back to Dashboard
         </button>
+
+        {/* ✅ Display status message */}
+        {statusMessage && (
+          <div
+            style={{
+              textAlign: "center",
+              marginTop: "15px",
+              fontWeight: "bold",
+              color: statusType === "success" ? "#4BB543" : "#FF4C4C",
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
       </form>
     </div>
   );

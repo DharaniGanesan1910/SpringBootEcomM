@@ -5,9 +5,11 @@ import bgImage from "../assets/background.png";
 
 function ManageProducts() {
   const [products, setProducts] = useState([]);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState(""); // 'success' | 'error'
   const navigate = useNavigate();
 
-  // ✅ Fetch all products (WITH TOKEN 🔥)
+  // ✅ Fetch all products
   const fetchProducts = async () => {
     try {
       const res = await axios.get("http://localhost:8082/products", {
@@ -15,11 +17,11 @@ function ManageProducts() {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
       });
-
       setProducts(res.data);
     } catch (err) {
       console.error("Fetch error:", err);
-      alert("Failed to fetch products (Unauthorized or Server error)");
+      setStatusMessage("❌ Failed to fetch products (Unauthorized or Server error)");
+      setStatusType("error");
     }
   };
 
@@ -36,11 +38,13 @@ function ManageProducts() {
         },
       });
 
-      alert("Deleted successfully");
+      setStatusMessage("✅ Product deleted successfully!");
+      setStatusType("success");
       fetchProducts();
     } catch (err) {
       console.error("Delete error:", err);
-      alert("Delete failed (Unauthorized or Server error)");
+      setStatusMessage("❌ Delete failed (Unauthorized or Server error)");
+      setStatusType("error");
     }
   };
 
@@ -58,6 +62,20 @@ function ManageProducts() {
           + Add Product
         </button>
 
+        {/* ✅ Display status message */}
+        {statusMessage && (
+          <div
+            style={{
+              textAlign: "center",
+              marginBottom: "20px",
+              fontWeight: "bold",
+              color: statusType === "success" ? "#4BB543" : "#FF4C4C",
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
+
         <div style={styles.grid}>
           {products.length === 0 ? (
             <p>No products found</p>
@@ -74,9 +92,10 @@ function ManageProducts() {
                 }}
               >
                 <img
-                  src={p.imagePath}
+                  src={`http://localhost:8082${p.imagePath}`}
                   alt={p.name}
                   style={styles.image}
+                  onError={(e) => { e.target.src = "/placeholder.png"; }}
                 />
 
                 <h3>{p.name}</h3>

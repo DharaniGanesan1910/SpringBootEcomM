@@ -8,37 +8,45 @@ function Register() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
+const [error, setError] = useState("");
+const [success, setSuccess] = useState("");
   const navigate = useNavigate();
   const { login } = useContext(AuthContext); // Preserved logic
 
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    // ✅ Frontend validation
+    setError("");
+    setSuccess("");
+
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      setError("Passwords do not match");
       return;
     }
 
     try {
-      // ✅ Logic: Sending all required fields to API
       const data = await registerUser({
         username,
         password,
         confirmPassword
       });
 
-      // ✅ Logic: Auto-login after registration using Context
       if (data.token) {
         login(data.token);
         localStorage.setItem("username", username);
       }
 
-      alert("Registered successfully!");
-      navigate("/"); // Redirect to Home
+      setSuccess("Registered successfully!");
+
+      // small delay so user can see message
+      setTimeout(() => navigate("/"), 1500);
+
     } catch (err) {
-      alert(err?.response?.data?.message || err.message || "Registration failed");
+      setError(
+        err?.response?.data?.message ||
+        err.message ||
+        "Registration failed"
+      );
     }
   };
 
@@ -49,7 +57,17 @@ function Register() {
       <form onSubmit={handleRegister} style={styles.form}>
         <h1 style={styles.mainTitle}>Urban Vogue Apparels</h1>
         <p style={styles.subtitle}>Create your account</p>
+{error && (
+  <p style={{ color: "#ff4d4d", textAlign: "center", fontSize: "13px" }}>
+    {error}
+  </p>
+)}
 
+{success && (
+  <p style={{ color: "#4dff88", textAlign: "center", fontSize: "13px" }}>
+    {success}
+  </p>
+)}
         <input
           type="text"
           placeholder="Username"

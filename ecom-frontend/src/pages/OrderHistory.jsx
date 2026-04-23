@@ -7,14 +7,13 @@ const fmt = (n) =>
   Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const STATUS_META = {
-  PLACED:    { color: "#facc15", bg: "rgba(250,204,21,0.12)",  label: "Placed",    step: 0 },
-  CONFIRMED: { color: "#38bdf8", bg: "rgba(56,189,248,0.12)",  label: "Confirmed", step: 1 },
+  PLACED:    { color: "#facc15", bg: "rgba(250,204,21,0.12)",  label: "Placed", step: 0 },
+  TRANSIT:   { color: "#38bdf8", bg: "rgba(56,189,248,0.12)",  label: "Transit", step: 1 },
   DELIVERED: { color: "#22c55e", bg: "rgba(34,197,94,0.12)",   label: "Delivered", step: 2 },
   CANCELLED: { color: "#ef4444", bg: "rgba(239,68,68,0.12)",   label: "Cancelled", step: -1 },
 };
 
-const STEPS = ["Placed", "Confirmed", "Delivered"];
-
+const STEPS = ["Placed", "Transit", "Delivered"];
 function StatusTracker({ status }) {
   const meta = STATUS_META[status] || STATUS_META.PLACED;
   if (status === "CANCELLED") {
@@ -67,6 +66,7 @@ export default function OrderHistory() {
   const [filter, setFilter]     = useState("ALL");
   const [cancelling, setCancelling] = useState(null);
   const [toast, setToast]       = useState("");
+  const [confirmCancel, setConfirmCancel] = useState({ open: false, orderId: null });
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
 
@@ -82,9 +82,15 @@ export default function OrderHistory() {
 
   const toggleExpand = (id) => setExpanded((p) => ({ ...p, [id]: !p[id] }));
 
-  const handleCancel = async (orderId) => {
-    if (!window.confirm("Are you sure you want to cancel this order?")) return;
+  const handleCancelClick = (orderId) => {
+    setConfirmCancel({ open: true, orderId });
+  };
+
+  const confirmCancelOrder = async () => {
+    const orderId = confirmCancel.orderId;
     setCancelling(orderId);
+    setConfirmCancel({ open: false, orderId: null });
+
     try {
       await orderApi.cancelOrder(orderId);
       showToast("Order cancelled. Stock has been restored.");
@@ -116,7 +122,6 @@ export default function OrderHistory() {
         <h1 style={s.title}>My Orders</h1>
         <p style={s.subtitle}>Track and manage all your purchases</p>
 
-        {/* Filter tabs */}
         <div style={s.filterRow}>
           {allStatuses.map((st) => {
             const meta   = STATUS_META[st];
@@ -157,7 +162,7 @@ export default function OrderHistory() {
           const meta      = STATUS_META[order.status] || STATUS_META.PLACED;
           const open      = expanded[order.id];
           const itemCount = order.items?.length ?? 0;
-          const canCancel = order.status === "PLACED" || order.status === "CONFIRMED";
+          const canCancel = order.status === "PLACED" || order.status === "TRANSIT";
 
           return (
             <div key={order.id} style={{ ...s.card, borderColor: `${meta.color}44` }}>
@@ -179,7 +184,7 @@ export default function OrderHistory() {
                   {canCancel && (
                     <button
                       style={s.cancelBtn}
-                      onClick={() => handleCancel(order.id)}
+                      onClick={() => handleCancelClick(order.id)}
                       disabled={cancelling === order.id}
                     >
                       {cancelling === order.id ? "…" : "Cancel"}
@@ -223,57 +228,58 @@ export default function OrderHistory() {
       </div>
 
       {toast && <div style={s.toast}>{toast}</div>}
+
+      {/* Custom Cancel Modal */}
+      {confirmCancel.open && (
+        <div style={s.modalOverlay}>
+          <div style={s.modalBox}>
+            <p>Are you sure you want to cancel this order?</p>
+            <div style={{ display: "flex", justifyContent: "space-around", marginTop: 16 }}>
+              <button style={s.modalBtn} onClick={confirmCancelOrder}>Yes</button>
+              <button style={s.modalBtn} onClick={() => setConfirmCancel({ open: false, orderId: null })}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
+// Styles (added modal styles at the end)
 const s = {
-container: {
-  minHeight: "100vh",   // ✅ allow full page growth
-  position: "relative",
-  fontFamily: "Georgia"
-},
-overlay: {
-  position: "fixed",
-  inset: 0,
-  backgroundImage: `url(${bgImage})`,
-  backgroundSize: "cover",
-  backgroundPosition: "center",
-  zIndex: 0
-},  navbar:    { position: "fixed", top: 0, left: 0, right: 0, zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 36px", backdropFilter: "blur(10px)", background: "rgba(0,0,0,0.35)", borderBottom: "1px solid rgba(255,255,255,0.08)" },
-  brand:     { color: "#fff", fontSize: 20, fontWeight: "bold", cursor: "pointer", letterSpacing: 3 },
-  navBtn:    { background: "transparent", border: "1px solid rgba(255,255,255,0.3)", color: "#fff", padding: "7px 18px", fontSize: 13, cursor: "pointer", fontFamily: "Georgia", borderRadius: 3 },
-content: {
-  position: "relative",
-  zIndex: 1,
-  padding: "110px 32px 80px",
-  maxWidth: 860,
-  margin: "0 auto",
-  color: "#fff"
-},  title:     {color: "white", fontSize: 38, fontWeight: "bold", letterSpacing: 3, margin: 0 },
-  subtitle:  { color: "#666", fontSize: 14, marginTop: 6, marginBottom: 24, letterSpacing: 1 },
+  container: { minHeight: "100vh", position: "relative", fontFamily: "Georgia" },
+  overlay: { position: "fixed", inset: 0, backgroundImage: `url(${bgImage})`, backgroundSize: "cover", backgroundPosition: "center", zIndex: 0 },
+  navbar: { position: "fixed", top: 0, left: 0, right: 0, zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 36px", backdropFilter: "blur(10px)", background: "rgba(0,0,0,0.35)", borderBottom: "1px solid rgba(255,255,255,0.08)" },
+  brand: { color: "#fff", fontSize: 20, fontWeight: "bold", cursor: "pointer", letterSpacing: 3 },
+  navBtn: { background: "transparent", border: "1px solid rgba(255,255,255,0.3)", color: "#fff", padding: "7px 18px", fontSize: 13, cursor: "pointer", fontFamily: "Georgia", borderRadius: 3 },
+  content: { position: "relative", zIndex: 1, padding: "110px 32px 80px", maxWidth: 860, margin: "0 auto", color: "#fff" },
+  title: {color: "white", fontSize: 38, fontWeight: "bold", letterSpacing: 3, margin: 0 },
+  subtitle: { color: "#666", fontSize: 14, marginTop: 6, marginBottom: 24, letterSpacing: 1 },
   filterRow: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 28 },
   filterBtn: { padding: "6px 14px", borderRadius: 3, cursor: "pointer", fontSize: 12, fontFamily: "Georgia", letterSpacing: 1, transition: "all 0.2s", display: "flex", alignItems: "center", gap: 6 },
   filterCount: { background: "rgba(0,0,0,0.25)", borderRadius: "50%", padding: "1px 6px", fontSize: 10 },
-  emptyBox:  { textAlign: "center", padding: "60px 20px", background: "rgba(255,255,255,0.04)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)" },
-  shopBtn:   { marginTop: 20, padding: "10px 28px", background: "#fff", color: "#000", border: "none", cursor: "pointer", fontFamily: "Georgia", fontSize: 14, borderRadius: 4 },
-  spinner:   { width: 36, height: 36, borderRadius: "50%", margin: "0 auto", border: "3px solid rgba(255,255,255,0.1)", borderTop: "3px solid #fff", animation: "spin 0.9s linear infinite" },
-  card:      { background: "rgba(255,255,255,0.05)", border: "1px solid", backdropFilter: "blur(12px)", borderRadius: 10, padding: "20px 24px", marginBottom: 18 },
+  emptyBox: { textAlign: "center", padding: "60px 20px", background: "rgba(255,255,255,0.04)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)" },
+  shopBtn: { marginTop: 20, padding: "10px 28px", background: "#fff", color: "#000", border: "none", cursor: "pointer", fontFamily: "Georgia", fontSize: 14, borderRadius: 4 },
+  spinner: { width: 36, height: 36, borderRadius: "50%", margin: "0 auto", border: "3px solid rgba(255,255,255,0.1)", borderTop: "3px solid #fff", animation: "spin 0.9s linear infinite" },
+  card: { background: "rgba(255,255,255,0.05)", border: "1px solid", backdropFilter: "blur(12px)", borderRadius: 10, padding: "20px 24px", marginBottom: 18 },
   cardHeader: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" },
-  orderId:   { color: "#fff", fontSize: 16, fontWeight: "bold" },
+  orderId: { color: "#fff", fontSize: 16, fontWeight: "bold" },
   orderMeta: { color: "#666", fontSize: 12, letterSpacing: 0.5 },
-  badge:     { fontSize: 10, fontWeight: "bold", letterSpacing: 2, border: "1px solid", padding: "2px 9px", borderRadius: 2, textTransform: "uppercase" },
+  badge: { fontSize: 10, fontWeight: "bold", letterSpacing: 2, border: "1px solid", padding: "2px 9px", borderRadius: 2, textTransform: "uppercase" },
   cancelBtn: { background: "transparent", border: "1px solid rgba(239,68,68,0.5)", color: "#ef4444", padding: "5px 12px", fontSize: 11, cursor: "pointer", fontFamily: "Georgia", borderRadius: 3 },
   expandBtn: { background: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "#aaa", padding: "5px 12px", fontSize: 11, cursor: "pointer", fontFamily: "Georgia", borderRadius: 3, flexShrink: 0 },
-  divider:   { border: "none", borderTop: "1px solid rgba(255,255,255,0.07)", margin: "14px 0" },
+  divider: { border: "none", borderTop: "1px solid rgba(255,255,255,0.07)", margin: "14px 0" },
   sectionLabel: { color: "#666", fontSize: 11, letterSpacing: 2, textTransform: "uppercase", margin: "0 0 10px" },
-  itemRow:   { display: "flex", alignItems: "center", gap: 14, padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" },
-  img:       { width: 56, height: 56, objectFit: "cover", borderRadius: 6, background: "rgba(255,255,255,0.06)" },
+  itemRow: { display: "flex", alignItems: "center", gap: 14, padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" },
+  img: { width: 56, height: 56, objectFit: "cover", borderRadius: 6, background: "rgba(255,255,255,0.06)" },
   imgPlaceholder: { width: 56, height: 56, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, background: "rgba(255,255,255,0.06)", borderRadius: 6, flexShrink: 0 },
-  itemName:  { color: "#fff", fontSize: 14, margin: "0 0 3px" },
-  itemMeta:  { color: "#666", fontSize: 12, margin: 0 },
+  itemName: { color: "#fff", fontSize: 14, margin: "0 0 3px" },
+  itemMeta: { color: "#666", fontSize: 12, margin: 0 },
   itemPrice: { color: "#ccc", fontSize: 14, fontWeight: "bold", margin: 0, flexShrink: 0 },
-  footerRow: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 },
-  addressText: { color: "#888", fontSize: 13, margin: 0 },
-  toast:     { position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)", background: "#111", color: "#fff", padding: "10px 24px", borderRadius: 6, zIndex: 10, border: "1px solid rgba(255,255,255,0.15)", fontSize: 14 },
+  footerRow: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12 },
+  addressText: { color: "#aaa", fontSize: 12 },
+  toast: { position: "fixed", bottom: 28, left: "50%", transform: "translateX(-50%)", background: "#222", color: "#fff", padding: "10px 20px", borderRadius: 5, fontSize: 13, zIndex: 99 },
+  modalOverlay: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 30 },
+  modalBox: { background: "#fff", padding: 24, borderRadius: 6, maxWidth: 320, width: "80%", textAlign: "center" },
+  modalBtn: { padding: "8px 16px", cursor: "pointer", borderRadius: 4, border: "none", background: "#000", color: "#fff", fontWeight: "bold" },
 };

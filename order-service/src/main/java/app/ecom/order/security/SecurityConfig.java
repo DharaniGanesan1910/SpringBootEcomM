@@ -14,23 +14,39 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthFilter jwtAuthFilter;
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+   // @Bean
+   // public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http
-                .csrf(csrf -> csrf.disable())
+        //  http
+        //        .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
+        //      .sessionManagement(session ->
+        //            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        //  )
 
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/order/internal/**").permitAll() // optional
-                        .anyRequest().authenticated()
-                )
+        //.authorizeHttpRequests(auth -> auth
+        //    .requestMatchers("/order/internal/**").permitAll() // optional
+        //  .requestMatchers(
+        //        "/swagger-ui/**",
+        //      "/v3/api-docs/**",
+        //    "/swagger-ui.html"
+        //    ).permitAll()
 
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        // .anyRequest().authenticated()
+        //     )
 
-        return http.build();
+        //    .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        //return http.build();
+
+        @Bean
+        public SecurityFilterChain securityFilterChain (HttpSecurity http) throws Exception {
+            http
+                    .csrf(csrf -> csrf.disable())
+                    .authorizeHttpRequests(auth -> auth
+                            .anyRequest().permitAll()
+                    );
+
+            return http.build();
+        }
     }
-}

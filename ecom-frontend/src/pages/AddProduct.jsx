@@ -17,8 +17,12 @@ function AddProduct() {
     imagePath: "",
   });
 
+  // New state for status message
+  const [statusMessage, setStatusMessage] = useState("");
+
   const handleChange = (e) => {
     setProduct({ ...product, [e.target.name]: e.target.value });
+    setStatusMessage(""); // Clear message when user types
   };
 
   const handleSubmit = async (e) => {
@@ -31,120 +35,115 @@ function AddProduct() {
         },
       });
 
-      alert("Product added successfully ✅");
-      navigate("/admin");
-
+      setStatusMessage("✅ Product added successfully!");
+      // Optional: navigate after 2 seconds
+      // setTimeout(() => navigate("/admin"), 2000);
     } catch (err) {
       console.error(err);
-      alert("Failed to add product ❌");
+      setStatusMessage("❌ Failed to add product. Please try again.");
     }
   };
 
   return (
     <div style={styles.container}>
       <div style={styles.overlay} />
+      <div style={styles.scrollContainer}>
+        <form onSubmit={handleSubmit} style={styles.form}>
+          <h1 style={styles.title}>Add Product</h1>
 
-      <form onSubmit={handleSubmit} style={styles.form}>
-        <h1 style={styles.title}>Add Product</h1>
+          <input
+            name="name"
+            placeholder="Product Name"
+            value={product.name}
+            onChange={handleChange}
+            style={styles.input}
+            required
+          />
 
-        <input
-          name="name"
-          placeholder="Product Name"
-          value={product.name}
-          onChange={handleChange}
-          style={styles.input}
-          required
-        />
+          <input
+            name="brand"
+            placeholder="Brand"
+            value={product.brand}
+            onChange={handleChange}
+            style={styles.input}
+            required
+          />
 
-        <input
-          name="brand"
-          placeholder="Brand"
-          value={product.brand}
-          onChange={handleChange}
-          style={styles.input}
-          required
-        />
+          <select
+            name="categoryId"
+            value={product.categoryId}
+            onChange={handleChange}
+            style={styles.input}
+            required
+          >
+            <option value="">Select Category</option>
+            <option value="1">Men</option>
+            <option value="2">Women</option>
+            <option value="3">Kids</option>
+          </select>
 
-        <select
-          name="categoryId"
-          value={product.categoryId}
-          onChange={handleChange}
-          style={styles.input}
-          required
-        >
-          <option value="">Select Category</option>
-          <option value="1">Men</option>
-          <option value="2">Women</option>
-          <option value="3">Kids</option>
-        </select>
+          <textarea
+            name="description"
+            placeholder="Description"
+            value={product.description}
+            onChange={handleChange}
+            style={styles.textarea}
+          />
 
-        <textarea
-          name="description"
-          placeholder="Description"
-          value={product.description}
-          onChange={handleChange}
-          style={styles.textarea}
-        />
+          <input
+            type="number"
+            name="price"
+            placeholder="Price"
+            value={product.price}
+            onChange={handleChange}
+            style={styles.input}
+            required
+          />
 
-        <input
-          type="number"
-          name="price"
-          placeholder="Price"
-          value={product.price}
-          onChange={handleChange}
-          style={styles.input}
-          required
-        />
+          <input
+            type="number"
+            name="stock"
+            placeholder="Stock Quantity"
+            value={product.stock}
+            onChange={handleChange}
+            style={styles.input}
+            required
+          />
 
-        <input
-          type="number"
-          name="stock"
-          placeholder="Stock Quantity"
-          value={product.stock}
-          onChange={handleChange}
-          style={styles.input}
-          required
-        />
+          <input
+            name="material"
+            placeholder="Material"
+            value={product.material}
+            onChange={handleChange}
+            style={styles.input}
+          />
 
-        <input
-          name="material"
-          placeholder="Material"
-          value={product.material}
-          onChange={handleChange}
-          style={styles.input}
-        />
+          <input
+            name="imagePath"
+            placeholder="Image URL"
+            value={product.imagePath}
+            onChange={handleChange}
+            style={styles.input}
+          />
 
-        <input
-          name="imagePath"
-          placeholder="Image URL"
-          value={product.imagePath}
-          onChange={handleChange}
-          style={styles.input}
-        />
+          <button type="submit" style={styles.button}>
+            Add Product
+          </button>
 
-        <button
-          type="submit"
-          style={styles.button}
-          onMouseEnter={(e) => {
-            e.target.style.backgroundColor = "transparent";
-            e.target.style.color = "#fff";
-          }}
-          onMouseLeave={(e) => {
-            e.target.style.backgroundColor = "#fff";
-            e.target.style.color = "#000";
-          }}
-        >
-          Add Product
-        </button>
+          <button
+            type="button"
+            style={styles.backButton}
+            onClick={() => navigate("/admin")}
+          >
+            Back to Dashboard
+          </button>
 
-        <button
-          type="button"
-          style={styles.backButton}
-          onClick={() => navigate("/admin")}
-        >
-          Back to Dashboard
-        </button>
-      </form>
+          {/* Display status message */}
+          {statusMessage && (
+            <div style={styles.statusMessage}>{statusMessage}</div>
+          )}
+        </form>
+      </div>
     </div>
   );
 }
@@ -152,25 +151,36 @@ function AddProduct() {
 const styles = {
   container: {
     height: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
+    overflowY: "auto",
     fontFamily: "'Georgia', serif",
     position: "relative",
     backgroundImage: `url(${bgImage})`,
     backgroundSize: "cover",
     backgroundPosition: "center",
+    backgroundAttachment: "fixed",
   },
 
   overlay: {
-    position: "absolute",
-    inset: 0,
+    position: "fixed",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: "rgba(0,0,0,0.65)",
+    zIndex: 0,
+  },
+
+  scrollContainer: {
+    position: "relative",
+    zIndex: 1,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: "60px 20px",
+    minHeight: "100%",
   },
 
   form: {
-    position: "relative",
-    zIndex: 1,
     background: "rgba(255,255,255,0.08)",
     border: "1px solid rgba(255,255,255,0.2)",
     backdropFilter: "blur(12px)",
@@ -186,9 +196,9 @@ const styles = {
     textAlign: "center",
     color: "#fff",
     marginBottom: "15px",
-    letterSpacing: "1px", // ✅ FIXED (reduced spacing)
+    letterSpacing: "1px",
     textTransform: "uppercase",
-    fontSize: "22px",     // ✅ FIXED (slightly smaller)
+    fontSize: "22px",
   },
 
   input: {
@@ -198,6 +208,8 @@ const styles = {
     color: "#fff",
     outline: "none",
     fontSize: "14px",
+    appearance: "none",
+    backgroundColor: "rgba(30, 30, 30, 0.9)",
   },
 
   textarea: {
@@ -229,6 +241,13 @@ const styles = {
     color: "#aaa",
     cursor: "pointer",
     marginTop: "5px",
+  },
+
+  statusMessage: {
+    marginTop: "15px",
+    textAlign: "center",
+    color: "#fff",
+    fontWeight: "bold",
   },
 };
 

@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Configuration;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -26,50 +25,37 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                .cors() // ✅ ADD THIS
-                .and()
                 .csrf(csrf -> csrf.disable())
-
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
-
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-
-                        // ✅ INTERNAL APIs
+                        // Internal APIs (no JWT)
                         .requestMatchers("/products/*/reduce-stock").permitAll()
                         .requestMatchers("/products/*/restore-stock").permitAll()
-
-                        // ✅ Public APIs
+                        // Public APIs
                         .requestMatchers("/products/category/**").permitAll()
-                        .requestMatchers("/products").permitAll()
-
-                        // ✅ Admin APIs
+                        .requestMatchers("/images/**").permitAll()
+                        // Admin APIs
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
-
-                        // 🔐 Everything else requires JWT
+                        .requestMatchers("/products/**").hasAuthority("ADMIN")
+                        // Everything else
                         .anyRequest().authenticated()
                 )
-
-                // ✅ JWT filter
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()));
 
         return http.build();
     }
 
-    // ✅ ADD THIS METHOD
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-
-        config.setAllowedOrigins(List.of("http://localhost:5173")); // frontend
+        config.setAllowedOrigins(List.of("http://localhost:5173")); // frontend URL
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
-
         return source;
     }
 }

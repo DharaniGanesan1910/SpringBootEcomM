@@ -2,27 +2,34 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import bgImage from "../assets/background.png";
 import paymentApi from "../api/paymentApi";
+
 export default function AdminWallet() {
   const [userId, setUserId] = useState("");
   const [amount, setAmount] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState(""); // "success" | "error"
+
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!userId || !amount) {
-      alert("Please fill all fields");
+      setStatusMessage("❌ Please fill all fields");
+      setStatusType("error");
       return;
     }
 
     try {
-await paymentApi.addMoneyToUser(userId, amount);
-      alert("Money added successfully!");
+      await paymentApi.addMoneyToUser(userId, amount);
+      setStatusMessage(`✅ ₹${amount} added to user ${userId}`);
+      setStatusType("success");
       setUserId("");
       setAmount("");
     } catch (err) {
       console.error(err);
-      alert("Failed to add money");
+      setStatusMessage(err.response?.data || "❌ Failed to add money");
+      setStatusType("error");
     }
   };
 
@@ -32,6 +39,19 @@ await paymentApi.addMoneyToUser(userId, amount);
 
       <form onSubmit={handleSubmit} style={styles.form}>
         <h1 style={styles.title}>ADD MONEY</h1>
+
+        {statusMessage && (
+          <div
+            style={{
+              textAlign: "center",
+              marginBottom: "12px",
+              color: statusType === "success" ? "#4BB543" : "#FF4C4C",
+              fontWeight: "bold",
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
 
         <input
           type="number"

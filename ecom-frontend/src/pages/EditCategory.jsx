@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import bgImage from "../assets/background.png";
@@ -7,18 +7,25 @@ function EditCategory() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [category, setCategory] = useState({
-    name: "",
-  });
+  const [category, setCategory] = useState({ name: "" });
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState(""); // "success" | "error"
 
-  // ✅ Fetch category by ID
+  // ✅ Fetch category
   useEffect(() => {
-    axios.get(`http://localhost:8082/categories/${id}`)
-      .then(res => setCategory(res.data))
-      .catch(err => {
+    const fetchCategory = async () => {
+      try {
+        const res = await axios.get(`http://localhost:8082/categories/${id}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+        setCategory(res.data);
+      } catch (err) {
         console.error(err);
-        alert("Failed to load category");
-      });
+        setStatusMessage("❌ Failed to load category");
+        setStatusType("error");
+      }
+    };
+    fetchCategory();
   }, [id]);
 
   const handleChange = (e) => {
@@ -27,24 +34,16 @@ function EditCategory() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
-      await axios.put(
-        `http://localhost:8082/categories/${id}`,
-        category,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
-      );
-
-      alert("Category updated ✅");
-      navigate("/manage-categories");
-
+      await axios.put(`http://localhost:8082/categories/${id}`, category, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      setStatusMessage("✅ Category updated successfully!");
+      setStatusType("success");
     } catch (err) {
       console.error(err);
-      alert("Update failed ❌");
+      setStatusMessage(err.response?.data || "❌ Update failed");
+      setStatusType("error");
     }
   };
 
@@ -55,10 +54,24 @@ function EditCategory() {
       <form onSubmit={handleSubmit} style={styles.form}>
         <h1 style={styles.title}>Edit Category</h1>
 
+        {statusMessage && (
+          <div
+            style={{
+              textAlign: "center",
+              marginBottom: "15px",
+              color: statusType === "success" ? "#4BB543" : "#FF4C4C",
+              fontWeight: "bold",
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
+
         <input
           name="name"
           value={category.name}
           onChange={handleChange}
+          placeholder="Category Name"
           style={styles.input}
           required
         />
@@ -87,7 +100,9 @@ const styles = {
     alignItems: "center",
     backgroundImage: `url(${bgImage})`,
     backgroundSize: "cover",
+    backgroundPosition: "center",
     position: "relative",
+    fontFamily: "'Georgia', serif",
   },
 
   overlay: {
@@ -100,31 +115,38 @@ const styles = {
     position: "relative",
     zIndex: 1,
     padding: "40px",
-    width: "350px",
+    width: "360px",
     background: "rgba(255,255,255,0.08)",
-    backdropFilter: "blur(10px)",
+    backdropFilter: "blur(12px)",
     display: "flex",
     flexDirection: "column",
     gap: "15px",
+    borderRadius: "4px",
   },
 
   title: {
     color: "#fff",
     textAlign: "center",
+    textTransform: "uppercase",
+    fontSize: "22px",
   },
 
   input: {
-    padding: "10px",
+    padding: "12px",
     background: "rgba(255,255,255,0.1)",
     border: "1px solid rgba(255,255,255,0.3)",
     color: "#fff",
+    outline: "none",
   },
 
   button: {
-    padding: "10px",
+    padding: "12px",
     background: "#fff",
+    color: "#000",
     border: "none",
     cursor: "pointer",
+    letterSpacing: "2px",
+    textTransform: "uppercase",
   },
 
   backButton: {

@@ -12,15 +12,29 @@ function Products() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
+const [cartCount, setCartCount] = useState(0);
 
+const loadCartCount = async () => {
+  try {
+    const cart = await cartApi.getCart();
+    const count = cart.items?.length || 0;
+    setCartCount(count);
+  } catch (err) {
+    console.error("Cart load error:", err);
+  }
+};
+useEffect(() => {
+  loadCartCount();
+}, []);
   useEffect(() => {
     if (category) {
       setLoading(true);
-      getProductsByCategory(category)
-        .then((data) => {
-          setProducts(data);
-          setLoading(false);
-        })
+     getProductsByCategory(category)
+       .then((data) => {
+         console.log("API RESPONSE:", data); // 👈 ADD THIS
+         setProducts(data);
+         setLoading(false);
+       })
         .catch((err) => {
           console.error(err);
           setLoading(false);
@@ -32,10 +46,12 @@ function Products() {
     try {
       const response = await cartApi.addToCart(product);
       console.log("Cart response:", response);
-      alert(response.message || "Added to cart!");
+
+      // ✅ update count
+      setCartCount((prev) => prev + 1);
+
     } catch (err) {
       console.error("Add to cart error:", err);
-      alert("Could not add item to cart. Check console for details.");
     }
   };
 
@@ -112,7 +128,7 @@ function Products() {
             style={styles.checkoutBtn}
             onClick={() => navigate("/cart")}
           >
-            Checkout
+            🛒 Cart ({cartCount})
           </button>
         </div>
       </nav>
@@ -129,28 +145,32 @@ function Products() {
           <p style={styles.loadingText}>No products found.</p>
         ) : (
           <div style={styles.grid}>
-            {products.map((product) => (
-              <div key={product.productId} style={styles.productCard}>
-                <div style={styles.imageWrapper}>
-                  <img
-                    src={product.imageUrl}
-                    alt={product.name}
-                    style={styles.image}
-                  />
-                </div>
-                <div style={styles.cardBody}>
-                  <p style={styles.productName}>{product.name}</p>
-                  <p style={styles.productPrice}>₹{product.price}</p>
+            {products.map((product) => {
+              console.log(product.imageUrl); // 👈 ADD HERE
 
-                  <button
-                    style={styles.addBtn}
-                    onClick={() => handleAddToCart(product)}
-                  >
-                    Add to Cart
-                  </button>
+              return (
+                <div key={product.productId} style={styles.productCard}>
+                  <div style={styles.imageWrapper}>
+                   <img
+                     src={`http://localhost:8082${product.imagePath}`}
+                     alt={product.name}
+                     style={styles.image}
+                   />
+                  </div>
+                  <div style={styles.cardBody}>
+                    <p style={styles.productName}>{product.name}</p>
+                    <p style={styles.productPrice}>₹{product.price}</p>
+
+                    <button
+                      style={styles.addBtn}
+                      onClick={() => handleAddToCart(product)}
+                    >
+                      Add to Cart
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

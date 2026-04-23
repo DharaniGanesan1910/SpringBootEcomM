@@ -16,15 +16,26 @@ function Home() {
       <div style={styles.overlay} />
 
       {/* ✅ Header (Login/Register removed) */}
-      <div style={styles.header}>
-
-        {/* ✅ Show ONLY logout if logged in */}
-        {token && (
-          <button style={styles.logoutBtn} onClick={handleLogout}>
-            Logout
-          </button>
-        )}
-      </div>
+      {token && (
+        <button
+          style={{
+            position: "absolute",
+            top: "20px",
+            right: "40px",
+            padding: "8px 20px",
+            fontSize: "12px",
+            background: "#fff",
+            color: "#000",
+            border: "1px solid #fff",
+            borderRadius: "2px",
+            cursor: "pointer",
+            fontWeight: "bold"
+          }}
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+      )}
 
       <div style={styles.content}>
         <h1 style={styles.title}>Urban Vogue Apparels</h1>
@@ -73,16 +84,18 @@ const styles = {
     backgroundColor: "rgba(0, 0, 0, 0.55)",
     zIndex: 0,
   },
-  header: {
-    position: "absolute",
-    top: 0,
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "30px 60px",
-    zIndex: 2,
-  },
+ header: {
+   position: "absolute",
+   top: 0,
+   left: 0,
+   right: 0,
+   height: "60px",              // ✅ FIXED HEIGHT
+   display: "flex",
+   justifyContent: "flex-end",
+   alignItems: "center",        // ✅ vertical alignment
+   padding: "0 40px",
+   zIndex: 2,
+ },
   logo: {
     color: "#fff",
     fontSize: "20px",
@@ -90,17 +103,7 @@ const styles = {
     letterSpacing: "4px",
     cursor: "pointer",
   },
-  logoutBtn: {
-    background: "#fff",
-    color: "#000",
-    border: "none",
-    padding: "8px 20px",
-    fontSize: "12px",
-    cursor: "pointer",
-    textTransform: "uppercase",
-    fontWeight: "bold",
-    borderRadius: "2px",
-  },
+
   content: {
     position: "relative",
     zIndex: 1,
@@ -140,8 +143,7 @@ const styles = {
     color: "#f0f0f0",
   },
   ctaButton: {
-    padding: "12px 0",
-    width: "100%",
+    padding: "12px 20px",        // ✅ FIX (not 12px 0)
     fontSize: "14px",
     letterSpacing: "2px",
     textTransform: "uppercase",
@@ -152,8 +154,18 @@ const styles = {
     cursor: "pointer",
     transition: "all 0.3s ease",
     fontFamily: "'Georgia', serif",
-    marginTop: "20px",
   },
+logoutBtn: {
+  padding: "8px 16px",         // ✅ match Login button
+  fontSize: "13px",
+  background: "#fff",
+  color: "#000",
+  border: "1px solid #fff",
+  borderRadius: "2px",
+  cursor: "pointer",
+  fontFamily: "'Georgia', serif",
+  display: "inline-block",     // ✅ prevents weird stretching
+},
 };
 
 export default Home;

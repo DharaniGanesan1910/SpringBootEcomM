@@ -10,4 +10,7 @@ public interface OrderService {
     OrderResponseDTO       getOrderById(Long orderId);
     OrderResponseDTO       cancelOrder(Long orderId);
     List<OrderResponseDTO> getAllOrders();
+    OrderResponseDTO updateOrderStatus(Long orderId, String status);
+
+
 }

@@ -1,5 +1,6 @@
 package app.ecom.product.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 
@@ -36,6 +37,7 @@ public class Product {
     private String material;
 
     @Column(name = "image_path")
+    @JsonProperty("imageUrl")
     private String imagePath;
 
 

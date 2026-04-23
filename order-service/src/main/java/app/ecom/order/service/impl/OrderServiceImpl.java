@@ -1,5 +1,6 @@
 package app.ecom.order.service.impl;
 
+import app.ecom.order.dto.OrderEvent;
 import app.ecom.order.dto.OrderRequestDTO;
 import app.ecom.order.dto.OrderResponseDTO;
 import app.ecom.order.entity.Order;
@@ -10,7 +11,7 @@ import app.ecom.order.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-
+import app.ecom.order.kafka.OrderProducer;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,6 +23,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private OrderRepository orderRepository;
+
+    @Autowired
+    private OrderProducer orderProducer;
 
     @Autowired
     private RestTemplate restTemplate;
@@ -61,7 +65,8 @@ public class OrderServiceImpl implements OrderService {
 
         // ✅ Save order (will also save items because of cascade)
         Order saved = orderRepository.save(order);
-
+        OrderEvent event = new OrderEvent(saved.getId(), saved.getTotalAmount());
+        orderProducer.sendOrderEvent(event);
         // ✅ Reduce stock
         if (request.getItems() != null) {
             for (OrderRequestDTO.ItemDTO dto : request.getItems()) {
@@ -100,22 +105,28 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found: " + orderId));
 
-        if (order.getStatus().equals("DELIVERED")) {
+        if ("DELIVERED".equals(order.getStatus())) {
             throw new IllegalStateException("Cannot cancel a delivered order");
+        }
+
+        if ("CANCELLED".equals(order.getStatus())) {
+            throw new IllegalStateException("Order is already cancelled");
         }
 
         order.setStatus("CANCELLED");
         Order saved = orderRepository.save(order);
 
         // Restore stock
-        for (OrderItem item : order.getItems()) {
-            try {
-                String url = PRODUCT_SERVICE_URL + "/" + item.getProductId()
-                        + "/restore-stock?qty=" + item.getQuantity();
-                restTemplate.put(url, null);
-            } catch (Exception e) {
-                System.err.println("[WARN] Could not restore stock for product "
-                        + item.getProductId() + ": " + e.getMessage());
+        if (order.getItems() != null) {
+            for (OrderItem item : order.getItems()) {
+                try {
+                    String url = PRODUCT_SERVICE_URL + "/" + item.getProductId()
+                            + "/restore-stock?qty=" + item.getQuantity();
+                    restTemplate.put(url, null);
+                } catch (Exception e) {
+                    System.err.println("[WARN] Could not restore stock for product "
+                            + item.getProductId() + ": " + e.getMessage());
+                }
             }
         }
 
@@ -145,5 +156,31 @@ public class OrderServiceImpl implements OrderService {
                 .stream()
                 .map(OrderResponseDTO::from)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public OrderResponseDTO updateOrderStatus(Long orderId, String status) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order not found: " + orderId));
+
+        if (order.getStatus().equals("CANCELLED")) {
+            throw new IllegalStateException("Cannot update a cancelled order");
+        }
+
+        if (order.getStatus().equals("DELIVERED")) {
+            throw new IllegalStateException("Order already delivered");
+        }
+
+        List<String> allowed = List.of("PLACED", "TRANSIT", "DELIVERED", "CANCELLED");
+
+        if (!allowed.contains(status)) {
+            throw new IllegalArgumentException("Invalid status: " + status);
+        }
+
+        order.setStatus(status);
+        Order saved = orderRepository.save(order);
+
+        return OrderResponseDTO.from(saved, "Order status updated to " + status);
     }
 }

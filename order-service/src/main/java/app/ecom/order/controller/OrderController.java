@@ -37,4 +37,11 @@ public class OrderController {
     public ResponseEntity<OrderResponseDTO> cancelOrder(@PathVariable Long orderId) {
         return ResponseEntity.ok(orderService.cancelOrder(orderId));
     }
+    @PutMapping("/{orderId}/status")
+    public ResponseEntity<OrderResponseDTO> updateStatus(
+            @PathVariable Long orderId,
+            @RequestParam String status
+    ) {
+        return ResponseEntity.ok(orderService.updateOrderStatus(orderId, status));
+    }
 }

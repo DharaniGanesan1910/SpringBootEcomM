@@ -5,21 +5,23 @@ import bgImage from "../assets/background.png";
 
 function ManageCategories() {
   const [categories, setCategories] = useState([]);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState(""); // 'success' | 'error'
+  const [deleteTarget, setDeleteTarget] = useState(null); // category id to delete
   const navigate = useNavigate();
 
-  // ✅ Fetch all categories (WITH TOKEN 🔥)
+  // ✅ Fetch all categories
   const fetchCategories = async () => {
     try {
       const res = await axios.get("http://localhost:8082/categories", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
-
       setCategories(res.data);
+      setStatusMessage("");
     } catch (err) {
       console.error("Fetch error:", err);
-      alert("Failed to fetch categories (Unauthorized or Server error)");
+      setStatusMessage("❌ Failed to fetch categories");
+      setStatusType("error");
     }
   };
 
@@ -29,31 +31,19 @@ function ManageCategories() {
 
   // ✅ Delete category
   const handleDelete = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this category?"
-    );
-
-    if (!confirmDelete) return;
-
     try {
-      const res = await axios.delete(
-        `http://localhost:8082/categories/${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
-      );
-
-      alert(res.data || "Category deleted ✅");
-      fetchCategories(); // refresh
+      await axios.delete(`http://localhost:8082/categories/${id}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      setStatusMessage("✅ Category deleted successfully!");
+      setStatusType("success");
+      setDeleteTarget(null); // hide confirmation
+      fetchCategories();
     } catch (err) {
       console.error("Delete error:", err);
-
-      const message =
-        err.response?.data || "Delete failed ❌";
-
-      alert(message);
+      const message = err.response?.data || "Category has products. Couldn't delete ";
+      setStatusMessage(message);
+      setStatusType("error");
     }
   };
 
@@ -63,6 +53,19 @@ function ManageCategories() {
 
       <div style={styles.content}>
         <h1 style={styles.title}>Manage Categories</h1>
+
+        {statusMessage && (
+          <div
+            style={{
+              textAlign: "center",
+              marginBottom: "20px",
+              fontWeight: "bold",
+              color: statusType === "success" ? "#4BB543" : "#FF4C4C",
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
 
         <button
           style={styles.addButton}
@@ -79,12 +82,8 @@ function ManageCategories() {
               <div
                 key={c.id}
                 style={styles.card}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "scale(1.05)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "scale(1)";
-                }}
+                onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
+                onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
               >
                 <h3>{c.name}</h3>
 
@@ -96,12 +95,29 @@ function ManageCategories() {
                     Edit
                   </button>
 
-                  <button
-                    style={styles.deleteBtn}
-                    onClick={() => handleDelete(c.id)}
-                  >
-                    Delete
-                  </button>
+                  {deleteTarget === c.id ? (
+                    <>
+                      <button
+                        style={styles.confirmBtn}
+                        onClick={() => handleDelete(c.id)}
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        style={styles.cancelBtn}
+                        onClick={() => setDeleteTarget(null)}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      style={styles.deleteBtn}
+                      onClick={() => setDeleteTarget(c.id)}
+                    >
+                      Delete
+                    </button>
+                  )}
                 </div>
               </div>
             ))
@@ -193,6 +209,22 @@ const styles = {
     border: "1px solid red",
     background: "transparent",
     color: "red",
+    cursor: "pointer",
+  },
+
+  confirmBtn: {
+    padding: "6px 10px",
+    border: "1px solid #FF4C4C",
+    background: "#FF4C4C",
+    color: "#fff",
+    cursor: "pointer",
+  },
+
+  cancelBtn: {
+    padding: "6px 10px",
+    border: "1px solid #aaa",
+    background: "transparent",
+    color: "#aaa",
     cursor: "pointer",
   },
 };

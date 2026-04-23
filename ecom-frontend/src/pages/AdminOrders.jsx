@@ -1,18 +1,29 @@
 import { useEffect, useState } from "react";
 import adminApi from "../api/adminApi";
 import bgImage from "../assets/background.png";
-
 const STATUS_META = {
   PLACED:    { color: "#facc15", bg: "rgba(250,204,21,0.12)" },
-  CONFIRMED: { color: "#38bdf8", bg: "rgba(56,189,248,0.12)" },
+  TRANSIT:   { color: "#38bdf8", bg: "rgba(56,189,248,0.12)" },
   DELIVERED: { color: "#22c55e", bg: "rgba(34,197,94,0.12)" },
   CANCELLED: { color: "#ef4444", bg: "rgba(239,68,68,0.12)" },
 };
-
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-
+const getStatusColor = (status) => {
+  switch (status) {
+    case "PLACED":
+      return "#e3f2fd"; // Light Blue
+    case "TRANSIT":
+      return "#fff3e0"; // Light Orange
+    case "DELIVERED":
+      return "#e8f5e9"; // Light Green
+    case "CANCELLED":
+      return "#ffebee"; // Light Red
+    default:
+      return "#ffffff";
+  }
+};
   const loadOrders = async () => {
     try {
       const data = await adminApi.getAllOrders();
@@ -65,8 +76,9 @@ export default function AdminOrders() {
                 <div>
                   <p style={s.orderId}>Order #{order.id}</p>
                   <p style={s.meta}>
-                    ₹{order.totalAmount} · {order.userName}
-                  </p>
+<p style={s.meta}>
+  ₹{order.totalAmount} · {order.username}
+</p>                  </p>
                 </div>
 
                 <span style={{
@@ -107,16 +119,40 @@ export default function AdminOrders() {
               <div style={s.footer}>
                 <span style={s.label}>Update Status:</span>
 
-                <select
-                  value={order.status}
-                  onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                  style={s.select}
-                >
-                  <option value="PLACED">PLACED</option>
-                  <option value="CONFIRMED">CONFIRMED</option>
-                  <option value="DELIVERED">DELIVERED</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                </select>
+               <select
+                 value={order.status}
+                 onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                 style={{
+                   ...s.select, // Keep your existing styles
+                   backgroundColor: getStatusColor(order.status), // Dynamically update BG
+                   color: "#333", // Ensure text remains readable
+                   fontWeight: "bold",
+                   cursor: "pointer"
+                 }}
+               >
+                 {order.status === "PLACED" && (
+                   <>
+                     <option value="PLACED">PLACED</option>
+                     <option value="TRANSIT">TRANSIT</option>
+                     <option value="CANCELLED">CANCELLED</option>
+                   </>
+                 )}
+
+                 {order.status === "TRANSIT" && (
+                   <>
+                     <option value="TRANSIT">TRANSIT</option>
+                     <option value="DELIVERED">DELIVERED</option>
+                   </>
+                 )}
+
+                 {order.status === "DELIVERED" && (
+                   <option value="DELIVERED">DELIVERED</option>
+                 )}
+
+                 {order.status === "CANCELLED" && (
+                   <option value="CANCELLED">CANCELLED</option>
+                 )}
+               </select>
               </div>
             </div>
           );
@@ -156,6 +192,20 @@ boxSizing: "border-box",
 
                  scrollbarWidth: "none",// 🔥 scroll only content
   },
+select: {
+  padding: "6px 10px",
+  background: "rgba(255,255,255,0.08)",
+  color: "#fff",
+  border: "1px solid rgba(255,255,255,0.2)",
+  borderRadius: 4,
+  fontFamily: "Georgia",
+  cursor: "pointer",
+},
+
+option: {
+  backgroundColor: "#111",   // 🔥 dark background
+  color: "#fff",
+},
   title: {
     fontSize: 30,
     fontWeight: "bold",
